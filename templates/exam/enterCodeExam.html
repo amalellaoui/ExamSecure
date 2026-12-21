@@ -1,0 +1,429 @@
+{% extends 'base.html' %}
+{% block title %}ExamSecure | Passer Exam{% endblock %}
+
+{% block css %}
+<style>
+/* Styles de base améliorés */
+:root {
+    --primary-color: #4e73df;
+    --danger-color: #e74a3b;
+    --warning-color: #f6c23e;
+    --success-color: #1cc88a;
+    --dark-color: #5a5c69;
+    --light-color: #f8f9fc;
+    --border-radius: 0.35rem;
+    --box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+}
+
+body {
+    background-color: var(--light-color);
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.6;
+}
+
+/* Conteneur principal */
+.examcode {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    padding: 2rem;
+}
+
+/* Carte du formulaire */
+.form {
+    background: white;
+    padding: 3rem;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.form::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    background: linear-gradient(90deg, var(--primary-color), var(--success-color));
+}
+
+/* Titre */
+.form__title {
+    color: var(--dark-color);
+    margin-bottom: 1.5rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+/* Instructions */
+.instructions {
+    background-color: #f8f9fc;
+    border-left: 4px solid var(--primary-color);
+    padding: 1rem;
+    margin-bottom: 2rem;
+    text-align: left;
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+}
+
+.instructions__title {
+    color: var(--primary-color);
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.instructions__list {
+    padding-left: 1.25rem;
+    margin: 0;
+}
+
+.instructions__item {
+    margin-bottom: 0.5rem;
+    color: var(--dark-color);
+}
+
+.instructions__item::marker {
+    color: var(--primary-color);
+}
+
+/* Champ de formulaire */
+.form__input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #d1d3e2;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    transition: all 0.3s;
+}
+
+.form__input:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+    outline: none;
+}
+
+/* Bouton */
+.form__btn {
+    width: 100%;
+    padding: 0.75rem;
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.form__btn:hover {
+    background-color: #2e59d9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.form__btn:active {
+    transform: translateY(0);
+}
+
+/* Messages d'état */
+.status-message {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    border-radius: var(--border-radius);
+    display: none;
+}
+
+.status-message--success {
+    background-color: #d4edda;
+    color: #155724;
+    border-left: 4px solid var(--success-color);
+    display: block;
+}
+
+.status-message--error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border-left: 4px solid var(--danger-color);
+    display: block;
+}
+
+/* Section de préparation caméra */
+.camera-prep {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background-color: #f0f3ff;
+    border-radius: var(--border-radius);
+    display: none; /* Caché par défaut */
+}
+
+.camera-prep__title {
+    color: var(--primary-color);
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+}
+
+.camera-check {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.camera-check__icon {
+    margin-right: 1rem;
+    font-size: 1.5rem;
+    color: var(--dark-color);
+}
+
+.camera-check__text {
+    color: var(--dark-color);
+    flex: 1;
+    text-align: left;
+}
+
+.camera-check--success .camera-check__icon {
+    color: var(--success-color);
+}
+
+.camera-check--warning .camera-check__icon {
+    color: var(--warning-color);
+}
+
+.camera-check--error .camera-check__icon {
+    color: var(--danger-color);
+}
+
+/* Animation de chargement */
+.loader {
+    display: none;
+    text-align: center;
+    margin: 1rem 0;
+}
+
+.loader__spinner {
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    border-left-color: var(--primary-color);
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .form {
+        padding: 2rem;
+    }
+    
+    .examcode {
+        padding: 1rem;
+    }
+}
+
+/* Effet de focus amélioré */
+*:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="examcode">
+    <form id="examcode__form" class="form" action="{% url 'passerExam' %}" method="POST">
+        {% csrf_token %}
+        <h1 class="form__title">Entrer le Code d'Examen</h1>
+        
+        <div class="instructions">
+            <h2 class="instructions__title">Instructions importantes :</h2>
+            <ul class="instructions__list">
+                <li class="instructions__item">Activez caméra et micro : Assurez un accès complet avant de commencer.</li>
+                <li class="instructions__item">Votre visage doit être bien visible et éclairé</li>
+                <li class="instructions__item">Ne tournez pas le regard : Concentrez-vous uniquement sur votre écran</li>
+                <li class="instructions__item">Gardez le silence : Aucun bruit ou conversation n'est permis.</li>
+                <li class="instructions__item">Ne changez pas d'onglet : Restez sur la page de l'examen sans interruption.</li>
+            </ul>
+        </div>
+        
+        <div id="statusMessage" class="status-message"></div>
+        
+        <input type="text" name="code" placeholder="Entrez le code de l'examen" class="form__input" required>
+        <button type="submit" class="form__btn">Commencer l'Examen</button>
+        
+        <div class="loader" id="loader">
+            <div class="loader__spinner"></div>
+            <p>Vérification des paramètres de sécurité...</p>
+        </div>
+        
+        <div class="camera-prep" id="cameraPrep">
+            <h2 class="camera-prep__title">Vérification de la Caméra</h2>
+            
+            <div class="camera-check" id="cameraCheck">
+                <span class="camera-check__icon">🔍</span>
+                <span class="camera-check__text">En attente de vérification...</span>
+            </div>
+            
+            <div class="instructions">
+                <h2 class="instructions__title">Conseils pour un bon positionnement :</h2>
+                <ul class="instructions__list">
+                    <li class="instructions__item">Placez-vous face à la caméra, bien centré</li>
+                    <li class="instructions__item">Évitez les angles trop bas ou trop hauts</li>
+                    <li class="instructions__item">Assurez-vous que votre visage n'est pas coupé</li>
+                    <li class="instructions__item">Vérifiez que la lumière éclaire bien votre visage</li>
+                </ul>
+            </div>
+        </div>
+    </form>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('examcode__form');
+    const statusMessage = document.getElementById('statusMessage');
+    const loader = document.getElementById('loader');
+    const cameraPrep = document.getElementById('cameraPrep');
+    const cameraCheck = document.getElementById('cameraCheck');
+    
+    // Vérification initiale du token CSRF
+    const csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+    if (!csrfInput) {
+        showMessage('Erreur de sécurité: Token CSRF manquant', 'error');
+        return;
+    }
+    
+    // Vérification de la caméra avant soumission
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        // Afficher le loader
+        loader.style.display = 'block';
+        form.querySelector('.form__btn').disabled = true;
+        
+        try {
+            // Vérifier l'accès à la caméra
+            const hasCameraAccess = await checkCameraAccess();
+            
+            if (hasCameraAccess) {
+                // Soumettre le formulaire si tout est OK
+                form.submit();
+            } else {
+                // Afficher les instructions pour la caméra
+                cameraPrep.style.display = 'block';
+                loader.style.display = 'none';
+                form.querySelector('.form__btn').disabled = false;
+            }
+        } catch (error) {
+            showMessage('Erreur lors de la vérification de la caméra: ' + error.message, 'error');
+            loader.style.display = 'none';
+            form.querySelector('.form__btn').disabled = false;
+        }
+    });
+    
+    // Fonction pour vérifier l'accès à la caméra
+    async function checkCameraAccess() {
+        updateCameraStatus('Vérification de la caméra en cours...', 'pending');
+        
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 },
+                    facingMode: 'user'
+                } 
+            });
+            
+            // Vérifier la qualité de l'image
+            const videoTrack = stream.getVideoTracks()[0];
+            const settings = videoTrack.getSettings();
+            
+            // Arrêter le flux immédiatement après vérification
+            videoTrack.stop();
+            
+            // Vérifications supplémentaires
+            if (settings.width < 640 || settings.height < 480) {
+                updateCameraStatus('Résolution trop faible (min 640x480 requis)', 'warning');
+                return false;
+            }
+            
+            updateCameraStatus('Caméra détectée et configurée correctement', 'success');
+            return true;
+        } catch (error) {
+            if (error.name === 'NotAllowedError') {
+                updateCameraStatus('Accès à la caméra refusé - Autorisez l\'accès pour continuer', 'error');
+            } else if (error.name === 'NotFoundError') {
+                updateCameraStatus('Aucune caméra détectée - Branchez une caméra pour continuer', 'error');
+            } else {
+                updateCameraStatus('Erreur technique avec la caméra: ' + error.message, 'error');
+            }
+            return false;
+        }
+    }
+    
+    // Mettre à jour l'état de la caméra
+    function updateCameraStatus(message, status) {
+        const icon = cameraCheck.querySelector('.camera-check__icon');
+        const text = cameraCheck.querySelector('.camera-check__text');
+        
+        // Supprimer toutes les classes de statut
+        cameraCheck.classList.remove(
+            'camera-check--success',
+            'camera-check--warning',
+            'camera-check--error'
+        );
+        
+        // Mettre à jour le message
+        text.textContent = message;
+        
+        // Appliquer le style approprié
+        switch(status) {
+            case 'success':
+                cameraCheck.classList.add('camera-check--success');
+                icon.textContent = '✓';
+                break;
+            case 'warning':
+                cameraCheck.classList.add('camera-check--warning');
+                icon.textContent = '⚠';
+                break;
+            case 'error':
+                cameraCheck.classList.add('camera-check--error');
+                icon.textContent = '✗';
+                break;
+            default: // pending
+                icon.textContent = '⏳';
+        }
+    }
+    
+    // Afficher un message de statut
+    function showMessage(message, type) {
+        statusMessage.textContent = message;
+        statusMessage.className = 'status-message';
+        statusMessage.classList.add(`status-message--${type}`);
+        statusMessage.style.display = 'block';
+        
+        // Masquer après 5 secondes
+        setTimeout(() => {
+            statusMessage.style.display = 'none';
+        }, 5000);
+    }
+    
+    // Vérification automatique de la caméra au chargement
+    checkCameraAccess().then(hasAccess => {
+        if (!hasAccess) {
+            cameraPrep.style.display = 'block';
+        }
+    });
+});
+</script>
+{% endblock %}

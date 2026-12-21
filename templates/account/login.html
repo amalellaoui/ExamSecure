@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block title%} ExamSecure | connexion {%endblock%}
+
+{% block css%}
+<style>
+@import url('https://fonts.googleapis.com/css?family=Roboto:300,400,500');
+
+:root {
+  --white: #FFFFFF;
+  --black: #000000;
+  --accent: #3498db;  /* Couleur bleue */
+  --light-gray: #f2f2f2;
+  --gray: #b3b3b3;
+  --dark-gray: #666;
+  --error-bg: #ffebee;
+  --error-color: #c62828;
+  --success-bg: #e8f5e9;
+  --success-color: #2e7d32;
+}
+
+body {
+  font-family: 'Roboto', sans-serif;
+  background-color: #f5f5f5;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Conteneur principal */
+.main-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* Conteneur du formulaire */
+.form-container {
+  width: 100%;
+  max-width: 450px;
+  margin: 0 auto;
+}
+
+/* Style du formulaire */
+.form {
+  background: var(--white);
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+/* Icône/thumbnail */
+.thumbnail {
+  background: var(--accent);
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 25px;
+  padding: 25px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.thumbnail img {
+  width: 100%;
+  height: auto;
+}
+
+/* Titre */
+.form h1 {
+  margin: 0 0 20px;
+  color: #333;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+/* Champs de formulaire */
+.form input {
+  width: 100%;
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 14px;
+  transition: border-color 0.3s;
+  box-sizing: border-box;
+}
+
+.form input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Bouton */
+.form button {
+  width: 100%;
+  padding: 12px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.3s;
+  margin-top: 10px;
+}
+
+.form button:hover {
+  background: #2980b9;
+}
+
+/* Messages */
+.msg {
+  padding: 12px 15px;
+  margin-bottom: 20px;
+  border-radius: 5px;
+  font-size: 14px;
+  text-align: left;
+}
+
+.msg__error {
+  background: var(--error-bg);
+  color: var(--error-color);
+  border-left: 4px solid var(--error-color);
+}
+
+.msg__succes {
+  background: var(--success-bg);
+  color: var(--success-color);
+  border-left: 4px solid var(--success-color);
+}
+
+/* Lien mot de passe oublié */
+.forgot-password {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.forgot-password a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.forgot-password a:hover {
+  text-decoration: underline;
+}
+
+.forgot-password i {
+  margin-right: 5px;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .form {
+    padding: 30px 20px;
+  }
+  
+  .thumbnail {
+    width: 100px;
+    height: 100px;
+    padding: 20px;
+  margin-bottom: 20px;
+  }
+}
+</style>
+{% endblock css%}
+
+{% block content%}
+<main class="main-container">
+  <div class="form-container">
+    <div class="form">
+      <div class="thumbnail">
+        <img src='https://s3-us-west-2.amazonaws.com/s.cdpn.io/169963/hat.svg' alt="ExamSecure Logo">
+      </div>
+      
+      <form class="login-form" method="POST">
+        <h1>Connexion</h1>
+        
+        {% if messages %}
+          {% for message in messages %}
+            {% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}
+              <div class="msg msg__error">{{message}}</div>
+            {% else %}
+              <div class="msg msg__succes">{{message}}</div>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        
+        {% csrf_token %}
+        
+        <input type="email" placeholder="📧 Email" name="email" required>
+        <input type="password" placeholder="🔒 Mot de passe" name="password" required>
+        <button type="submit">🔑 Se connecter</button>
+        
+        <div class="forgot-password">
+          <a href="#"><i class="fas fa-key"></i> ❓ Mot de passe oublié</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+{% endblock content%}

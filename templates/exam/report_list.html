@@ -1,0 +1,283 @@
+{% extends 'base.html' %}
+
+{% block title %}Rapports d'Examen{% endblock %}
+
+{% block content %}
+<div class="exam-reports-container">
+    <h1 class="page-title">📊 Rapports de Surveillance d'Examens</h1>
+    
+    <div class="actions-bar">
+        <div class="search-group">
+            <input type="text" id="searchInput" placeholder="🔍 Rechercher par étudiant ou examen...">
+        </div>
+        <button class="btn danger" id="deleteSelectedBtn" disabled>
+            <i class="fas fa-trash-alt"></i> Supprimer sélection
+        </button>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="exam-table">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll"></th>
+                    <th>Étudiant</th>
+                    <th>Examen</th>
+                    <th>Date</th>
+                    <th>Score</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td><input type="checkbox" class="report-checkbox" data-id="{{ report.id }}"></td>
+                    <td>{{ report.student }}</td>
+                    <td>{{ report.exam.title }}</td>
+                    <td>{{ report.start_time|date:"d/m/Y H:i" }}</td>
+                    <td>
+                        <div class="score-display">
+                            <div class="score-bar">
+                                <div class="score-fill" style="width: {{ report.suspicion_score }}%"></div>
+                            </div>
+                            <span>{{ report.suspicion_score|floatformat:1 }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        <a href="{% url 'view_report' report.id %}" class="btn view"><i class="fas fa-eye"></i></a>
+                        <a href="#" class="btn delete btn-delete" data-id="{{ report.id }}"><i class="fas fa-trash-alt"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="no-data">Aucun rapport trouvé.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    body {
+        background: #f4f6fa;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .exam-reports-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: white;
+        box-shadow: 0 0 15px rgba(0,0,0,0.05);
+        border-radius: 12px;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        margin-bottom: 1.5rem;
+        border-left: 6px solid #4e73df;
+        padding-left: 1rem;
+        color: #2c3e50;
+    }
+
+    .actions-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .search-group input {
+        padding: 10px 15px;
+        width: 300px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        transition: 0.3s;
+    }
+
+    .search-group input:focus {
+        border-color: #4e73df;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.2);
+    }
+
+    .btn {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+    }
+
+    .btn.view {
+        background-color: #4e73df;
+        color: white;
+    }
+
+    .btn.view:hover {
+        background-color: #2e59d9;
+        transform: translateY(-1px);
+    }
+
+    .btn.delete {
+        background-color: #e74a3b;
+        color: white;
+    }
+
+    .btn.delete:hover {
+        background-color: #c0392b;
+        transform: translateY(-1px);
+    }
+
+    .btn.danger {
+        background: #e74a3b;
+        color: white;
+    }
+
+    .btn.danger:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    .exam-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+        min-width: 900px;
+    }
+
+    .exam-table th, .exam-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #e0e0e0;
+        text-align: left;
+    }
+
+    .exam-table th {
+        background-color: #f9fafc;
+        font-weight: 600;
+        color: #555;
+    }
+
+    .exam-table tbody tr:hover {
+        background-color: #f4f6f8;
+    }
+
+    .score-display {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .score-bar {
+        width: 100px;
+        height: 8px;
+        background: #eee;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .score-fill {
+        height: 100%;
+        background: linear-gradient(to right, #ff9a9e, #fad0c4);
+        transition: width 0.5s ease;
+    }
+
+    .no-data {
+        text-align: center;
+        color: #999;
+        font-style: italic;
+    }
+
+    @media (max-width: 768px) {
+        .actions-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .search-group input {
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const selectAll = document.getElementById('selectAll');
+    const checkboxes = document.querySelectorAll('.report-checkbox');
+    const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+
+    selectAll.addEventListener('change', () => {
+        checkboxes.forEach(cb => cb.checked = selectAll.checked);
+        toggleDeleteBtn();
+    });
+
+    checkboxes.forEach(cb => cb.addEventListener('change', toggleDeleteBtn));
+
+    function toggleDeleteBtn() {
+        const anyChecked = [...checkboxes].some(cb => cb.checked);
+        deleteSelectedBtn.disabled = !anyChecked;
+    }
+
+    deleteSelectedBtn.addEventListener('click', () => {
+        const selectedIds = [...checkboxes]
+            .filter(cb => cb.checked)
+            .map(cb => cb.dataset.id);
+
+        if (selectedIds.length > 0 && confirm('Confirmer la suppression des rapports sélectionnés ?')) {
+            fetch('/delete-reports/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ report_ids: selectedIds })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) location.reload();
+                else alert('Erreur lors de la suppression.');
+            });
+        }
+    });
+
+    document.querySelectorAll('.btn-delete').forEach(btn => {
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            const id = this.dataset.id;
+            if (confirm('Supprimer ce rapport ?')) {
+                fetch(`/delete-report/${id}/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) this.closest('tr').remove();
+                    else alert('Erreur lors de la suppression.');
+                });
+            }
+        });
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const rows = document.querySelectorAll('.exam-table tbody tr');
+
+    searchInput.addEventListener('input', function () {
+        const searchTerm = this.value.toLowerCase();
+        rows.forEach(row => {
+            const student = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+            const exam = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+            row.style.display = student.includes(searchTerm) || exam.includes(searchTerm) ? '' : 'none';
+        });
+    });
+});
+</script>
+{% endblock %}

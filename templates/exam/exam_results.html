@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block title %}Résultats de l'examen{% endblock %}
+
+{% block css %}
+<style>
+    body {
+        font-size: 1.1rem; /* Taille de police globale augmentée */
+    }
+    
+    .result-card {
+        border-radius: 12px;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        border: none;
+        transition: transform 0.3s ease;
+    }
+    
+    .result-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .card-header {
+        border-radius: 12px 12px 0 0 !important;
+        padding: 1.8rem; /* Padding augmenté */
+        background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+    }
+    
+    .card-header h2 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 2rem; /* Taille augmentée */
+    }
+    
+    .card-body {
+        padding: 2.2rem; /* Padding augmenté */
+    }
+    
+    .card-title {
+        font-size: 1.7rem; /* Taille augmentée */
+        font-weight: 500;
+        color: #2c3e50;
+        margin-bottom: 1.8rem; /* Marge augmentée */
+    }
+    
+    .card-text {
+        font-size: 1.3rem; /* Taille augmentée */
+        margin-bottom: 1rem; /* Marge augmentée */
+        color: #34495e;
+        line-height: 1.6; /* Interligne augmenté */
+    }
+    
+    .student-info {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.3rem; /* Padding augmenté */
+        margin-bottom: 1.8rem; /* Marge augmentée */
+    }
+    
+    .progress-container {
+        margin: 2.5rem 0; /* Marge augmentée */
+    }
+    
+    .progress {
+        border-radius: 10px;
+        height: 35px; /* Hauteur augmentée */
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .progress-bar {
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 1.1rem; /* Taille augmentée */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: width 1s ease-in-out;
+    }
+    
+    .result-details {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 1rem; /* Marge augmentée */
+        font-size: 1.1rem; /* Taille augmentée */
+        color: #7f8c8d;
+    }
+    
+    .btn-home {
+        background: linear-gradient(135deg, #3a7bd5 0%, #00d2ff 100%);
+        border: none;
+        padding: 0.8rem 1.8rem; /* Padding augmenté */
+        font-weight: 500;
+        font-size: 1.2rem; /* Taille augmentée */
+        letter-spacing: 0.5px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-home:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .success-message {
+        color: #27ae60;
+        font-weight: 500;
+        font-size: 1.3rem; /* Taille augmentée */
+    }
+    
+    .fail-message {
+        color: #e74c3c;
+        font-weight: 500;
+        font-size: 1.3rem; /* Taille augmentée */
+    }
+    
+    strong {
+        font-size: 1.3rem; /* Taille augmentée pour les éléments en gras */
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="card result-card">
+        <div class="card-header bg-primary text-white text-center">
+            <h2>Résultats de l'examen</h2>
+        </div>
+        <div class="card-body">
+            <h3 class="card-title text-center">{{ exam.title }}</h3>
+            
+            <div class="student-info">
+                <p class="card-text"><strong>Étudiant:</strong> {{ student.first_name }} {{ student.last_name }}</p>
+                <p class="card-text"><strong>Note obtenue:</strong> <span class="{% if note.note >= 10 %}success-message{% else %}fail-message{% endif %}">{{ note.note }}/20</span></p>
+                <p class="card-text">
+                    <strong>Statut:</strong> 
+                    <span class="{% if note.note >= 10 %}success-message{% else %}fail-message{% endif %}">
+                        {% if note.note >= 10 %}Réussi 🎉{% else %}Échec - À améliorer{% endif %}
+                    </span>
+                </p>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress">
+                    <div class="progress-bar {% if note.note >= 10 %}bg-success{% else %}bg-danger{% endif %}" 
+                         role="progressbar" 
+                         style="width: {{ note.note|multiply:5 }}%" 
+                         aria-valuenow="{{ note.note }}" 
+                         aria-valuemin="0" 
+                         aria-valuemax="20">
+                        {{ note.note }}/20
+                    </div>
+                </div>
+                <div class="result-details">
+                    <span>0</span>
+                    <span>10 (Moyenne)</span>
+                    <span>20</span>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5"> <!-- Marge augmentée -->
+                <a href="{% url 'home' %}" class="btn btn-home text-white">
+                    <i class="fas fa-home mr-2"></i>Retour à l'accueil
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

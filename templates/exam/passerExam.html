@@ -1,0 +1,1587 @@
+{% extends 'base.html' %}
+{% block title %} ExamSecure | Passer Exam {% endblock %}
+{% load static %}
+
+{% block css %}
+<style>
+   #video {
+    border: 6px solid #4e73df;
+    box-shadow: 0 0 0 4px white, 0 0 20px rgba(0,0,0,0.3);
+}
+
+    .container {
+        width: fit-content;
+        height: fit-content;
+        padding: 0;
+        position: relative;
+        margin: 0 auto;
+    }
+
+    canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+    
+    .pass-quiz {
+        background-color: #f8f9fc;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        margin: 2rem auto;
+        max-width: 1200px;
+    }
+    
+    .errors {
+        display: flex;
+        flex-direction: column;
+        background: white;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        margin-top: 1.5rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+    
+    #error-text {
+        color: transparent;
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+    }
+    
+    #audio-warning {
+        color: transparent;
+        margin-top: 10px;
+        font-size: 1rem;
+    }
+    
+    #audio-indicator {
+        width: 100%;
+        height: 20px;
+        background-color: #f0f0f0;
+        margin-top: 10px;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    #audio-level {
+        height: 100%;
+        width: 0%;
+        background-color: #4CAF50;
+        transition: width 0.3s;
+    }
+    
+    #phone-warning {
+        color: transparent;
+        margin-top: 10px;
+        font-size: 2rem;
+    }
+    
+    #screenshot-btn {
+        display: none;
+        margin-top: 15px;
+        padding: 8px 16px;
+        background-color: #e74a3b;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+    
+    #screenshot-btn:hover {
+        background-color: #be2617;
+        transform: translateY(-1px);
+    }
+    
+    #tab-warning {
+        color: transparent;
+        margin-top: 10px;
+        padding: 12px;
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+        border-radius: 4px;
+        margin: 10px 0;
+        transition: all 0.3s ease;
+        display: block;
+        font-size: 1.2rem;
+    }
+    
+    .loading-message {
+        color: #5a5c69;
+        font-size: 1.2em;
+        margin-top: 20px;
+        text-align: center;
+        padding: 1rem;
+        background: #f8f9fc;
+        border-radius: 0.5rem;
+    }
+    
+    .quiz-container {
+        background: white;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        margin-top: 2rem;
+    }
+    
+    .quiz-header {
+        margin-bottom: 1.5rem;
+    }
+    
+    .quiz-header h2 {
+        color: #4e73df;
+        margin-bottom: 1.5rem;
+    }
+    
+    .quiz-header ul {
+        list-style: none;
+        padding-left: 0;
+    }
+    
+    .quiz-header li {
+        margin-bottom: 1rem;
+        padding: 0.75rem 1.25rem;
+        background-color: #f8f9fc;
+        border: 1px solid #e3e6f0;
+        border-radius: 0.35rem;
+        transition: all 0.3s;
+    }
+    
+    .quiz-header li:hover {
+        background-color: #eaecf4;
+    }
+    
+    .quiz-header label {
+        margin-left: 0.5rem;
+        cursor: pointer;
+    }
+    
+    #submit {
+        background-color: #4e73df;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+        border-radius: 0.35rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-weight: 600;
+        display: block;
+        margin: 1.5rem auto 0;
+    }
+    
+    #submit:hover {
+        background-color: #2e59d9;
+        transform: translateY(-1px);
+    }
+    
+    #timer {
+        font-size: 1.5rem;
+        font-weight: bold;
+        text-align: center;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.35rem;
+        margin-bottom: 1rem;
+    }
+    
+    .heading-primary {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #5a5c69;
+    }
+    
+    .heading-secondary {
+        font-size: 1.25rem;
+        color: #858796;
+    }
+    
+    .heading-tertiary {
+        font-size: 1rem;
+        color: #858796;
+    }
+    
+    .spinner-border {
+        margin: 2rem auto;
+        color: #4e73df;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .pass-quiz {
+            padding: 1rem;
+        }
+        
+        .errors, .quiz-container {
+            padding: 1rem;
+        }
+        
+        #video {
+            width: 300px;
+            height: 300px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %} 
+<img src="/media/{{imageUrl}}" alt="" width="400" id="myFace" class="d-none">
+
+<section class="pass-quiz flex__container">
+    <div class="errors">
+        <div class="container" id="container">
+            <video id="video" width="220" height="220" autoplay muted></video>
+            <canvas id="screenshot-canvas" style="display:none;"></canvas>
+        </div>
+        <div class="error u-center-text">
+            <h1 class="heading-primary" id="error-text">Initializing security systems...</h1>
+            <h2 class="heading-secondary" id="eye-position"></h2>
+            <h3 class="heading-tertiary" id="audio-warning"></h3>
+            <h3 class="heading-tertiary" id="phone-warning"></h3>
+            <h3 class="heading-tertiary" id="tab-warning"></h3>
+            <div id="audio-indicator">
+                <div id="audio-level"></div>
+            </div>
+            <button id="screenshot-btn">Capture Suspicious Activity</button>
+            <div id="loading-message" class="loading-message">Initializing security systems, please wait...</div>
+        </div>
+        <div id="timer" class="d-none">
+            00:00
+        </div>
+    </div>
+    <div class="quiz-container d-none" id="quiz">
+        <div class="quiz-header"> 
+            <h2 id="question" class="heading-secondary">Question text</h2>     
+            <ul>
+                <li>
+                    <input type="radio" name="answer" id="a" class="answer">
+                    <label for="a" id="a_text">Question</label>
+                </li>
+                <li>
+                    <input type="radio" name="answer" id="b" class="answer">
+                    <label for="b" id="b_text">Question</label>
+                </li>
+                <li>
+                    <input type="radio" name="answer" id="c" class="answer">
+                    <label for="c" id="c_text">Question</label>
+                </li>
+                <li>
+                    <input type="radio" name="answer" id="d" class="answer">
+                    <label for="d" id="d_text">Question</label>
+                </li> 
+            </ul>
+        </div>
+        <button id="submit">Submit</button>
+    </div>
+    <div class="d-flex justify-content-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+</section>
+{% csrf_token %}
+{% endblock %}
+
+{% block javascript %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" integrity="sha512-894YE6QWD5I59HgZOGReFYm4dnWc1Qt5NtvYSaNcOP+u1T9qYdvdihz0PPSiiqn/+/3e7Jo4EaG7TubfWGUrMQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!--the script responsible for the exam -->
+<script src="{% static 'js/exam.js' %}"></script>
+
+<!-- face api -->
+<script src="{% static 'js/face-api.min.js' %}"></script>
+
+<!-- YOLOv8 for phone detection -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.18.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+
+<style>
+#loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    color: white;
+    font-family: 'Arial', sans-serif;
+}
+
+.loading-logo {
+    width: 150px;
+    height: 150px;
+    margin-bottom: 30px;
+    animation: pulse 2s infinite ease-in-out;
+}
+
+.loading-text {
+    font-size: 24px;
+    margin-bottom: 30px;
+    text-align: center;
+    color: #ffffff;
+    font-weight: 300;
+}
+
+.loading-subtext {
+    font-size: 16px;
+    margin-top: 10px;
+    color: #aaaaaa;
+}
+
+.scan-animation {
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #2196F3, transparent);
+    position: absolute;
+    animation: scan 2s linear infinite;
+    opacity: 0.8;
+}
+
+.concentric-circles {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin: 30px 0;
+}
+
+.circle {
+    position: absolute;
+    border: 2px solid rgba(33, 150, 243, 0.5);
+    border-radius: 50%;
+    animation: expand 3s infinite ease-out;
+    opacity: 0;
+}
+
+.circle:nth-child(1) {
+    width: 50px;
+    height: 50px;
+    left: 75px;
+    top: 75px;
+    animation-delay: 0s;
+}
+
+.circle:nth-child(2) {
+    width: 100px;
+    height: 100px;
+    left: 50px;
+    top: 50px;
+    animation-delay: 0.5s;
+}
+
+.circle:nth-child(3) {
+    width: 150px;
+    height: 150px;
+    left: 25px;
+    top: 25px;
+    animation-delay: 1s;
+}
+
+.circle:nth-child(4) {
+    width: 200px;
+    height: 200px;
+    left: 0;
+    top: 0;
+    animation-delay: 1.5s;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+@keyframes scan {
+    0% { top: 0%; }
+    100% { top: 100%; }
+}
+
+@keyframes expand {
+    0% {
+        transform: scale(0.5);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+.progress-container {
+    width: 300px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    margin-top: 20px;
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #2196F3, #64B5F6);
+    transition: width 0.3s ease;
+}
+
+.security-check {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 300px;
+    margin-top: 20px;
+}
+
+.check-item {
+    display: flex;
+    align-items: center;
+    margin: 5px 0;
+    width: 100%;
+}
+
+.check-icon {
+    margin-right: 10px;
+    font-size: 20px;
+}
+
+.check-text {
+    font-size: 14px;
+    flex-grow: 1;
+}
+
+.check-success {
+    color: #2196F3;
+}
+
+.check-pending {
+    color: #FFC107;
+}
+</style>
+
+<div id="loading-overlay">
+    <div class="scan-animation"></div>
+    
+    <!-- Logo de l'établissement -->
+    <img src='https://s3-us-west-2.amazonaws.com/s.cdpn.io/169963/hat.svg' class="loading-logo" alt="Institution Logo">
+    
+    <!-- Cercles concentriques -->
+    <div class="concentric-circles">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+    
+    <!-- Texte élégant -->
+    <div class="loading-text">
+        Préparation de votre session d'examen sécurisée
+        <div class="loading-subtext">Veuillez patienter pendant l'initialisation des systèmes de surveillance</div>
+    </div>
+    
+    <!-- Barre de progression -->
+    <div class="progress-container">
+        <div class="progress-bar" id="loading-progress"></div>
+    </div>
+    
+    <!-- Liste des vérifications de sécurité -->
+    <div class="security-check">
+        <div class="check-item">
+            <span class="check-icon check-pending" id="check-face">⌛</span>
+            <span class="check-text">Vérification faciale</span>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pending" id="check-audio">⌛</span>
+            <span class="check-text">Analyse audio</span>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pending" id="check-devices">⌛</span>
+            <span class="check-text">Détection d'appareils électroniques</span>
+        </div>
+        <div class="check-item">
+            <span class="check-icon check-pending" id="check-env">⌛</span>
+            <span class="check-text">Analyse de l'environnement</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Fonction pour masquer l'animation de chargement
+    function hideLoadingAnimation() {
+        const loadingOverlay = document.getElementById('loading-overlay');
+        if (loadingOverlay) {
+            loadingOverlay.style.opacity = '0';
+            setTimeout(() => {
+                loadingOverlay.style.display = 'none';
+            }, 500);
+        }
+    }
+
+    // Mise à jour de la progression
+    function updateProgress(percent) {
+        const progressBar = document.getElementById('loading-progress');
+        if (progressBar) {
+            progressBar.style.width = percent + '%';
+        }
+    }
+
+    // Mise à jour des vérifications
+    function updateCheck(itemId, success) {
+        const icon = document.getElementById(itemId);
+        if (icon) {
+            icon.textContent = success ? '✓' : '✗';
+            icon.className = 'check-icon ' + (success ? 'check-success' : 'check-pending');
+        }
+    }
+
+    // Simulation du processus de chargement
+    function simulateLoading() {
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += Math.random() * 10;
+            if (progress > 100) progress = 100;
+            updateProgress(progress);
+            
+            if (progress >= 25) updateCheck('check-face', true);
+            if (progress >= 50) updateCheck('check-audio', true);
+            if (progress >= 75) updateCheck('check-devices', true);
+            if (progress >= 90) updateCheck('check-env', true);
+            
+            if (progress === 100) {
+                clearInterval(interval);
+                setTimeout(hideLoadingAnimation, 500);
+            }
+        }, 300);
+    }
+
+    // Démarrer la simulation de chargement
+    document.addEventListener('DOMContentLoaded', simulateLoading);
+
+    // the id of the exam that the student gonna pass
+    let idExam = "{{code}}"
+    // the src of the user image
+    let imageUrl = "{{imageUrl}}"
+    // the name of the currrent user
+    let name = "{{name}}"
+    // the id of the student
+    let idStudent = "{{idStudent}}"
+    let reportId = null
+    let lastScreenshotTime = 0
+    const SCREENSHOT_COOLDOWN = 10000 // 10 seconds between screenshots
+    
+    // Tab switching detection variables
+    let tabSwitchCount = 0
+    let tabWarningActive = false
+    let lastTabSwitchTime = 0
+    let isTabActive = true
+    
+    // Initialize report when exam starts
+    $(document).ready(function() {
+        // Show loading message
+        updateLoadingMessage('Initializing security systems, please wait...');
+        
+        $.ajax({
+            url: '/start_exam_report/',
+            method: 'POST',
+            data: {
+                exam_id: idExam,
+                student_id: idStudent,
+                csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(response) {
+                if(response.success) {
+                    reportId = response.report_id
+                    console.log("Exam report started with ID:", reportId)
+                    // Start loading models after report is initialized
+                    initializeSecuritySystems();
+                }
+            },
+            error: function(error) {
+                console.error("Error starting exam report:", error)
+                // Try to initialize systems even if report fails
+                initializeSecuritySystems();
+            }
+        })
+    })
+
+    // error message 
+    const error_text = document.getElementById('error-text')
+    const eye_position = document.getElementById('eye-position')
+    const audio_warning = document.getElementById('audio-warning')
+    const phone_warning = document.getElementById('phone-warning')
+    const tab_warning = document.getElementById('tab-warning')
+    const audio_level = document.getElementById('audio-level')
+    const screenshotBtn = document.getElementById('screenshot-btn')
+    const loadingMessage = document.getElementById('loading-message')
+    // the image of my face
+    const myFace = document.getElementById('myFace')
+    // the video stream
+    const video = document.getElementById("video")
+    // the container of the video
+    const container = document.getElementById('container')
+    // screenshot canvas
+    const screenshotCanvas = document.getElementById('screenshot-canvas')
+    // number of total detections
+    let count = 0
+    // number of succes detections
+    let detectFine = 0
+    // number of other faces
+    let detectAnotherFace = 0
+    // number of the times you move your face away from the camrea
+    let noFace = 0
+    // times when we detect other faces
+    let multiFaces = 0
+    // phone detection variables
+    let electronicDeviceCount = 0
+    let phoneDetectionActive = false
+    // eye tracking variables
+    let lookingAwayCount = 0
+    let lastEyePosition = 'center'
+    let eyeTrackingActive = false
+    
+    // Audio monitoring variables
+    let audioContext
+    let analyser
+    let microphone
+    let scriptProcessor
+    let speakingCount = 0
+    let isMonitoringAudio = false
+    let audioWarningActive = false
+    let silenceCount = 0
+    const SPEAKING_THRESHOLD = 5
+    const SILENCE_THRESHOLD = 10
+    const AUDIO_WARNING_THRESHOLD = 30
+    let audioCheckInterval
+    
+    // Phone detection variables
+    let phoneModel = null
+    let phoneCheckInterval
+    const PHONE_DETECTION_THRESHOLD = 0.4
+    const PHONE_WARNING_THRESHOLD = 1 
+    let lastPhoneDetectionTime = 0
+    const PHONE_DETECTION_COOLDOWN = 200
+
+    // Function to update loading message
+    function updateLoadingMessage(message) {
+        if (loadingMessage) {
+            loadingMessage.textContent = message;
+        }
+    }
+
+    // Function to clear all warnings
+    function clearAllWarnings() {
+        // Clear tab warning
+        tabWarningActive = false;
+        tab_warning.textContent = "";
+        tab_warning.style.color = "transparent";
+        tab_warning.style.backgroundColor = "transparent";
+        tab_warning.style.borderColor = "transparent";
+        
+        // Clear audio warning
+        audioWarningActive = false;
+        audio_warning.textContent = "";
+        audio_warning.style.color = "transparent";
+        
+        // Clear phone warning
+        phoneDetectionActive = false;
+        phone_warning.textContent = "";
+        phone_warning.style.color = "transparent";
+        
+        // Clear face detection warning
+        error_text.textContent = "";
+        error_text.style.color = "transparent";
+        
+        // Reset timer and submit button colors
+        const timer = document.getElementById('timer');
+        const submit = document.getElementById('submit');
+        if(timer) timer.style.backgroundColor = 'blue';
+        if(submit) submit.style.backgroundColor = 'blue';
+    }
+
+    // Function to capture screenshot
+    function captureScreenshot(reason) {
+        const now = Date.now()
+        if (now - lastScreenshotTime < SCREENSHOT_COOLDOWN) return
+        
+        lastScreenshotTime = now
+        
+        try {
+            // Set canvas dimensions to match video
+            screenshotCanvas.width = video.videoWidth
+            screenshotCanvas.height = video.videoHeight
+            
+            // Draw video frame to canvas
+            const ctx = screenshotCanvas.getContext('2d')
+            ctx.drawImage(video, 0, 0, screenshotCanvas.width, screenshotCanvas.height)
+            
+            // Get image data as base64
+            const imageData = screenshotCanvas.toDataURL('image/png')
+            
+            // Send to server
+            $.ajax({
+                url: '/save_screenshot/',
+                method: 'POST',
+                data: {
+                    report_id: reportId,
+                    image_data: imageData,
+                    description: reason,
+                    csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+                },
+                success: function(response) {
+                    if(response.success) {
+                        console.log("Screenshot saved successfully")
+                    }
+                },
+                error: function(error) {
+                    console.error("Error saving screenshot:", error)
+                }
+            })
+        } catch (error) {
+            console.error("Error capturing screenshot:", error)
+        }
+    }
+
+    // Initialize tab switching detection
+    function initTabDetection() {
+        // Verify tab_warning element exists
+        if (!tab_warning) {
+            console.error("Tab warning element not found!")
+            return
+        }
+
+        // Listen for visibility changes
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                // Tab switched or minimized
+                const now = Date.now()
+                if (now - lastTabSwitchTime > 1000) { // Avoid rapid firing
+                    tabSwitchCount++
+                    lastTabSwitchTime = now
+                    isTabActive = false
+                    
+                    console.log("Tab switched away - count:", tabSwitchCount)
+                    
+                    // Show warning immediately on first tab switch
+                    tabWarningActive = true
+                    tab_warning.textContent = `Attention! Vous avez changé d'onglet/fenêtre. Veuillez rester sur la page d'examen.`
+                    tab_warning.style.color = "red"
+                    tab_warning.style.backgroundColor = "#ffebee"
+                    tab_warning.style.borderColor = "#ef9a9a"
+                    
+                    const timer = document.getElementById('timer')
+                    const submit = document.getElementById('submit')
+                    if(timer) timer.style.backgroundColor = 'orange'
+                    if(submit) submit.style.backgroundColor = 'orange'
+                    
+                    // Capture screenshot when tab is switched
+                    captureScreenshot("Tab switched away from exam")
+                }
+            } else {
+                // Tab is active again
+                isTabActive = true
+                if (tabWarningActive && document.hasFocus()) {
+                    tab_warning.textContent = "Retour à l'examen. Veuillez ne plus changer d'onglet."
+                    tab_warning.style.color = "green"
+                    tab_warning.style.backgroundColor = "#e8f5e9"
+                    tab_warning.style.borderColor = "#a5d6a7"
+                }
+            }
+        })
+        
+        // Listen for window blur (could be switching apps or tabs)
+        window.addEventListener('blur', function() {
+            const now = Date.now()
+            if (now - lastTabSwitchTime > 1000) { // Avoid rapid firing
+                tabSwitchCount++
+                lastTabSwitchTime = now
+                isTabActive = false
+                
+                console.log("Window blurred - count:", tabSwitchCount)
+                
+                // Show warning immediately on first blur
+                tabWarningActive = true
+                tab_warning.textContent = `Warning! You've switched away from exam. This may be reported.`
+                tab_warning.style.color = "red"
+                tab_warning.style.backgroundColor = "#ffebee"
+                tab_warning.style.borderColor = "#ef9a9a"
+                
+                const timer = document.getElementById('timer')
+                const submit = document.getElementById('submit')
+                if(timer) timer.style.backgroundColor = 'orange'
+                if(submit) submit.style.backgroundColor = 'orange'
+                
+                // Capture screenshot when window is blurred
+                captureScreenshot("Window blurred - possible app switch")
+            }
+        })
+        
+        // Listen for window focus to clear warnings if back on exam
+        window.addEventListener('focus', function() {
+            if (tabWarningActive && isTabActive) {
+                tab_warning.textContent = "Returned to exam. Please don't switch away again."
+                tab_warning.style.color = "green"
+                tab_warning.style.backgroundColor = "#e8f5e9"
+                tab_warning.style.borderColor = "#a5d6a7"
+            }
+        })
+    }
+
+    // Initialize phone detection
+const initPhoneDetection = async () => {
+    updateLoadingMessage("Loading device detection model...");
+    try {
+        phoneModel = await cocoSsd.load()
+        console.log("Phone detection model loaded successfully")
+        
+        const phoneCanvas = document.createElement('canvas')
+        const phoneCtx = phoneCanvas.getContext('2d')
+        phoneCanvas.width = 640
+        phoneCanvas.height = 480
+        
+        phoneCheckInterval = setInterval(async () => {
+            try {
+                const now = Date.now()
+                if (now - lastPhoneDetectionTime < PHONE_DETECTION_COOLDOWN) return
+                
+                if (phoneModel && video.readyState === HTMLMediaElement.HAVE_ENOUGH_DATA) {
+                    phoneCtx.drawImage(video, 0, 0, phoneCanvas.width, phoneCanvas.height)
+                    
+                    const predictions = await phoneModel.detect(phoneCanvas)
+                    
+                    // Détection plus stricte des téléphones et appareils électroniques
+                    const devices = predictions.filter(pred => 
+                        (pred.class === 'cell phone' || 
+                         pred.class === 'laptop' ||
+                         pred.class === 'book' ||
+                         pred.class === 'remote') && 
+                        pred.score > PHONE_DETECTION_THRESHOLD
+                    )
+                    
+                    if (devices.length > 0) {
+                        console.log("Electronic device detected:", devices[0].class, devices[0].score)
+                        lastPhoneDetectionTime = now
+                        electronicDeviceCount++
+                        
+                        // Capture IMMÉDIATE dès la première détection
+                        captureScreenshot(`${devices[0].class} detected with confidence ${devices[0].score.toFixed(2)}`)
+                        
+                        // Avertissement visuel
+                        phoneDetectionActive = true
+                        phone_warning.textContent = `ALERTE! ${devices[0].class} détecté - Veuillez l'éloigner immédiatement!`
+                        phone_warning.style.color = "red"
+                        phone_warning.style.fontWeight = "bold"
+                        
+                        // Changement de couleur des éléments importants
+                        const timer = document.getElementById('timer')
+                        const submit = document.getElementById('submit')
+                        if(timer) timer.style.backgroundColor = 'red'
+                        if(submit) submit.style.backgroundColor = 'red'
+                        
+                        // Enregistrement supplémentaire si c'est un téléphone
+                        if (devices[0].class === 'cell phone') {
+                            $.ajax({
+                                url: '/log_phone_detection/',
+                                method: 'POST',
+                                data: {
+                                    report_id: reportId,
+                                    confidence: devices[0].score,
+                                    csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+                                }
+                            })
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error("Error during phone detection:", error)
+            }
+        }, 100) // Vérification toutes les 100ms
+    } catch (error) {
+        console.error("Error initializing phone detection:", error)
+        phone_warning.textContent = "La détection de téléphone n'est pas disponible"
+        phone_warning.style.color = "orange"
+    }
+}
+
+// Ajoutez cette fonction pour forcer une capture d'écran immédiate
+function forceScreenshot(reason) {
+    lastScreenshotTime = 0; // Réinitialise le cooldown
+    captureScreenshot(reason);
+}
+
+// Modifiez la fonction captureScreenshot pour être plus robuste
+function captureScreenshot(reason) {
+    const now = Date.now()
+    if (now - lastScreenshotTime < SCREENSHOT_COOLDOWN && !reason.includes("FORCE")) {
+        return
+    }
+    
+    lastScreenshotTime = now
+    
+    try {
+        screenshotCanvas.width = video.videoWidth
+        screenshotCanvas.height = video.videoHeight
+        
+        const ctx = screenshotCanvas.getContext('2d')
+        ctx.drawImage(video, 0, 0, screenshotCanvas.width, screenshotCanvas.height)
+        
+        // Ajout d'un timestamp et de la raison sur la capture
+        ctx.font = '16px Arial'
+        ctx.fillStyle = 'red'
+        ctx.fillText(`Détection: ${reason}`, 10, 30)
+        ctx.fillText(new Date().toLocaleString(), 10, 60)
+        
+        const imageData = screenshotCanvas.toDataURL('image/png')
+        
+        // Envoi immédiat au serveur
+        $.ajax({
+            url: '/save_screenshot/',
+            method: 'POST',
+            data: {
+                report_id: reportId,
+                image_data: imageData,
+                description: reason,
+                is_critical: reason.includes("phone") || reason.includes("téléphone"),
+                csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(response) {
+                if(response.success) {
+                    console.log("Screenshot saved successfully")
+                }
+            },
+            error: function(error) {
+                console.error("Error saving screenshot:", error)
+                // Réessayer une fois en cas d'erreur
+                if (!error.retried) {
+                    setTimeout(() => {
+                        captureScreenshot(reason + " (retry)")
+                    }, 1000)
+                }
+            }
+        })
+    } catch (error) {
+        console.error("Error capturing screenshot:", error)
+    }
+}
+    
+    // Initialize audio monitoring
+    const initAudioMonitoring = async () => {
+        updateLoadingMessage("Initializing audio monitoring...");
+        try {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)()
+            analyser = audioContext.createAnalyser()
+            analyser.fftSize = 256
+            
+            const stream = await navigator.mediaDevices.getUserMedia({ 
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
+                }, 
+                video: false 
+            })
+            microphone = audioContext.createMediaStreamSource(stream)
+            microphone.connect(analyser)
+            
+            scriptProcessor = audioContext.createScriptProcessor(2048, 1, 1)
+            analyser.connect(scriptProcessor)
+            scriptProcessor.connect(audioContext.destination)
+            
+            const audioData = new Uint8Array(analyser.frequencyBinCount)
+            
+            audioCheckInterval = setInterval(() => {
+                analyser.getByteFrequencyData(audioData)
+                
+                let total = 0
+                for (let i = 0; i < audioData.length; i++) {
+                    total += audioData[i]
+                }
+                
+                const average = total / audioData.length
+                const normalized = Math.min(Math.max(average, 0), 100)
+                
+                audio_level.style.width = `${normalized}%`
+                audio_level.style.backgroundColor = normalized > AUDIO_WARNING_THRESHOLD ? '#f44336' : '#4CAF50'
+                
+                if (normalized > AUDIO_WARNING_THRESHOLD) {
+                    speakingCount++
+                    silenceCount = 0
+                    
+                    if (speakingCount > SPEAKING_THRESHOLD && !audioWarningActive) {
+                        audioWarningActive = true
+                        audio_warning.textContent = "Audio suspect détecté - veuillez cesser de parler!"
+                        audio_warning.style.color = "red"
+                        
+                        const timer = document.getElementById('timer')
+                        const submit = document.getElementById('submit')
+                        if(timer) timer.style.backgroundColor = 'orange'
+                        if(submit) submit.style.backgroundColor = 'orange'
+                        
+                        // Capture screenshot when audio is detected
+                        captureScreenshot("Suspicious audio detected")
+                    }
+                } else {
+                    silenceCount++
+                    speakingCount = 0
+                    
+                    if (silenceCount > SILENCE_THRESHOLD && audioWarningActive) {
+                        audioWarningActive = false
+                        audio_warning.textContent = ""
+                        audio_warning.style.color = "transparent"
+                        
+                        if (error_text.style.color === 'transparent' && !phoneDetectionActive && !tabWarningActive) {
+                            const timer = document.getElementById('timer')
+                            const submit = document.getElementById('submit')
+                            if(timer) timer.style.backgroundColor = 'blue'
+                            if(submit) submit.style.backgroundColor = 'blue'
+                        }
+                    }
+                }
+            }, 200)
+            
+            isMonitoringAudio = true
+        } catch (error) {
+            console.error("Error initializing audio monitoring:", error)
+            audio_warning.textContent = "Audio monitoring not available"
+            audio_warning.style.color = "orange"
+        }
+    }
+    
+    // Change the theme of the app based on the detections
+    const changeTheme = (lengthDetect, iam = true) => {
+        const timer = document.getElementById('timer')
+        const submit = document.getElementById('submit')
+        let message
+        let color
+        let font
+        
+        if (lengthDetect > 1) {
+            color = 'red'
+            font = 'red'
+            message = 'Multiple faces detected'
+            
+            // Capture screenshot when multiple faces detected
+            captureScreenshot("Multiple faces detected")
+        } else if (lengthDetect == 0) {
+            color = 'red'
+            font = 'red'
+            message = 'Aucun visage détecté'
+            
+            // Capture screenshot when no face detected
+            captureScreenshot("No face detected")
+        } else {
+            if (iam) {
+                color = audioWarningActive || phoneDetectionActive || tabWarningActive ? 'orange' : 'blue'
+                message = ''
+                font = 'transparent'
+            } else {
+                color = 'red'
+                message = `Vous n'êtes pas  ${name}`
+                font = 'red'
+                
+                // Capture screenshot when face not recognized
+                captureScreenshot("Face not recognized")
+            }
+        }
+        
+        if(timer) timer.style.backgroundColor = color
+        if(submit) submit.style.backgroundColor = color
+        error_text.innerHTML = message
+        error_text.style.color = font
+    }
+    
+    // Improved Eye tracking functions
+    function trackEyeMovement(landmarks) {
+        if (!landmarks || !landmarks.positions) return 'center';
+        
+        // Get eye landmarks
+        const leftEye = [
+            landmarks.positions[36],  // Left eye left corner
+            landmarks.positions[37],  // Left eye top
+            landmarks.positions[38],  // Left eye right corner
+            landmarks.positions[39],  // Left eye bottom
+            landmarks.positions[40],  // Left eye inner top
+            landmarks.positions[41]   // Left eye inner bottom
+        ];
+        
+        const rightEye = [
+            landmarks.positions[42],  // Right eye left corner
+            landmarks.positions[43],  // Right eye top
+            landmarks.positions[44],  // Right eye right corner
+            landmarks.positions[45],  // Right eye bottom
+            landmarks.positions[46],  // Right eye inner top
+            landmarks.positions[47]   // Right eye inner bottom
+        ];
+        
+        // Calculate eye aspect ratio to detect blinking/closed eyes
+        const leftEyeRatio = getEyeAspectRatio(leftEye);
+        const rightEyeRatio = getEyeAspectRatio(rightEye);
+        const avgRatio = (leftEyeRatio + rightEyeRatio) / 2;
+        
+        // Get eye direction
+        const leftEyeDirection = getEyeDirection(leftEye);
+        const rightEyeDirection = getEyeDirection(rightEye);
+        
+        // Detect closed eyes
+        if (avgRatio < 0.2) {
+            return 'closed';
+        } 
+        // Detect looking left/right with head turned
+        else if (isHeadTurned(landmarks)) {
+            const headTurnDirection = getHeadTurnDirection(landmarks);
+            return headTurnDirection;
+        }
+        // Detect eye direction when head is mostly forward
+        else if (leftEyeDirection === rightEyeDirection) {
+            return leftEyeDirection;
+        } 
+        // Default to center if eyes don't agree (or other cases)
+        else {
+            return 'center';
+        }
+    }
+    
+    // Detect if head is turned significantly
+    function isHeadTurned(landmarks) {
+        // Get nose and chin points
+        const nose = landmarks.positions[30];
+        const chin = landmarks.positions[8];
+        const leftFace = landmarks.positions[0];
+        const rightFace = landmarks.positions[16];
+        
+        // Calculate face width and nose position
+        const faceWidth = rightFace.x - leftFace.x;
+        const noseOffset = nose.x - (leftFace.x + faceWidth/2);
+        const noseOffsetRatio = Math.abs(noseOffset) / (faceWidth/2);
+        
+        // Threshold for considering head turned
+        return noseOffsetRatio > 0.2;
+    }
+    
+    // Get head turn direction
+    function getHeadTurnDirection(landmarks) {
+        const nose = landmarks.positions[30];
+        const leftFace = landmarks.positions[0];
+        const rightFace = landmarks.positions[16];
+        const faceCenterX = leftFace.x + (rightFace.x - leftFace.x)/2;
+        
+        return nose.x < faceCenterX ? 'left' : 'right';
+    }
+    
+    function getEyeAspectRatio(eyeLandmarks) {
+        // Vertical distances
+        const A = distance(eyeLandmarks[1], eyeLandmarks[5]); // top to bottom
+        const B = distance(eyeLandmarks[2], eyeLandmarks[4]); // top to bottom
+        
+        // Horizontal distance
+        const C = distance(eyeLandmarks[0], eyeLandmarks[3]); // left to right
+        
+        // Eye aspect ratio formula
+        return (A + B) / (2 * C);
+    }
+    
+    function getEyeDirection(eyeLandmarks) {
+        // Calculate eye center
+        const centerX = (eyeLandmarks[0].x + eyeLandmarks[3].x) / 2;
+        const centerY = (eyeLandmarks[0].y + eyeLandmarks[3].y) / 2;
+        
+        // Calculate pupil position (average of inner points)
+        const pupilX = (eyeLandmarks[1].x + eyeLandmarks[2].x + eyeLandmarks[4].x + eyeLandmarks[5].x) / 4;
+        const pupilY = (eyeLandmarks[1].y + eyeLandmarks[2].y + eyeLandmarks[4].y + eyeLandmarks[5].y) / 4;
+        
+        // Calculate difference from center
+        const diffX = pupilX - centerX;
+        const diffY = pupilY - centerY;
+        
+        // Determine direction based on largest difference
+        const absDiffX = Math.abs(diffX);
+        const absDiffY = Math.abs(diffY);
+        
+        // Thresholds for considering a direction change
+        const threshold = 0.1 * distance(eyeLandmarks[0], eyeLandmarks[3]);
+        
+        if (absDiffX > threshold || absDiffY > threshold) {
+            if (absDiffX > absDiffY) {
+                return diffX > 0 ? 'right' : 'left';
+            } else {
+                return diffY > 0 ? 'down' : 'up';
+            }
+        }
+        
+        return 'center';
+    }
+    
+    function distance(p1, p2) {
+        return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+    }
+    
+    function updateEyePositionText(position) {
+        let text = '';
+        switch(position) {
+            case 'left':
+                text = 'Regard vers la droite';
+                lookingAwayCount++;
+                break;
+            case 'right':
+                text = 'Regard vers la gauche';
+                lookingAwayCount++;
+                break;
+            case 'up':
+                text = 'Looking up';
+                lookingAwayCount++;
+                break;
+            case 'closed':
+                text = 'Eyes closed';
+                lookingAwayCount++;
+                break;
+            default:
+                text = 'Looking center';
+        }
+        
+        eye_position.textContent = text;
+        eye_position.style.color = position === 'center' ? 'transparent' : 'red';
+        
+        if (position === 'closed' && lookingAwayCount % 10 === 0) {
+            captureScreenshot("Eyes closed for extended period");
+        }
+        
+        lastEyePosition = position;
+    }
+    
+    // Improved face recognition that accounts for head rotation
+    async function recognizeFaceWithRotation(detection, faceMatcher) {
+        // Get face landmarks
+        const landmarks = detection.landmarks;
+        
+        // Check if head is significantly rotated
+        const isRotated = isHeadTurned(landmarks);
+        const rotationDirection = isRotated ? getHeadTurnDirection(landmarks) : 'center';
+        
+        // Get the face descriptor
+        const descriptor = detection.descriptor;
+        
+        // Get the best match
+        const bestMatch = faceMatcher.findBestMatch(descriptor);
+        
+        // If we have a confident match, return it
+        if (bestMatch.distance < 0.5) {
+            return bestMatch;
+        }
+        
+        // If head is rotated and match isn't confident, try to compensate
+        if (isRotated) {
+            // Create a virtual "front-facing" version of the descriptor
+            // This is a simplified approach - in reality you'd need more complex transformations
+            const adjustedDescriptor = adjustDescriptorForRotation(descriptor, rotationDirection);
+            
+            // Try matching again with adjusted descriptor
+            const adjustedMatch = faceMatcher.findBestMatch(adjustedDescriptor);
+            
+            // If the adjusted match is better, use it
+            if (adjustedMatch.distance < bestMatch.distance) {
+                return adjustedMatch;
+            }
+        }
+        
+        return bestMatch;
+    }
+    
+    // Simplified function to adjust descriptor for head rotation
+    function adjustDescriptorForRotation(descriptor, direction) {
+        // In a real implementation, you would use more sophisticated methods
+        // This is just a placeholder to illustrate the concept
+        const adjustedDescriptor = new Float32Array(descriptor.length);
+        
+        // Simple adjustment based on rotation direction
+        for (let i = 0; i < descriptor.length; i++) {
+            // These adjustments are purely illustrative
+            // Real implementation would need proper face rotation modeling
+            switch(direction) {
+                case 'left':
+                    adjustedDescriptor[i] = descriptor[i] * (1 + (i % 10) * 0.01);
+                    break;
+                case 'right':
+                    adjustedDescriptor[i] = descriptor[i] * (1 - (i % 10) * 0.01);
+                    break;
+                default:
+                    adjustedDescriptor[i] = descriptor[i];
+            }
+        }
+        
+        return adjustedDescriptor;
+    }
+    
+    // Function to send report data at the end of exam
+    function sendExamReport() {
+        if (!reportId) {
+            console.error("No report ID available to send exam report")
+            return;
+        }
+        
+        const counts = {
+            multiFaces: multiFaces,
+            detectAnotherFace: detectAnotherFace,
+            noFace: noFace,
+            lookingAwayCount: lookingAwayCount,
+            audioSuspicionLevel: speakingCount,
+            electronicDeviceCount: electronicDeviceCount,
+            tabSwitchCount: tabSwitchCount,
+            bookCount: 0,
+            orientationChanges: 0,
+            browserChanged: false
+        };
+        
+        console.log("Sending final report data:", counts);
+        
+        $.ajax({
+            url: '/end_exam_report/',
+            method: 'POST',
+            data: {
+                report_id: reportId,
+                counts: JSON.stringify(counts),
+                csrfmiddlewaretoken: $('input[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(response) {
+                if(response.success) {
+                    console.log("Exam report successfully saved", response);
+                } else {
+                    console.error("Failed to save exam report:", response.error);
+                }
+            },
+            error: function(error) {
+                console.error("Error saving exam report:", error);
+            }
+        });
+    }
+    
+    // Preload face detection models in parallel
+    async function loadFaceDetectionModels() {
+        updateLoadingMessage("Loading face recognition models...");
+        try {
+            await Promise.all([
+                faceapi.nets.faceRecognitionNet.loadFromUri("{% static 'js/models' %}"),
+                faceapi.nets.faceLandmark68Net.loadFromUri("{% static 'js/models' %}"),
+                faceapi.nets.ssdMobilenetv1.loadFromUri("{% static 'js/models' %}")
+            ]);
+            console.log("All face detection models loaded successfully");
+            return true;
+        } catch (error) {
+            console.error("Error loading face detection models:", error);
+            error_text.textContent = "Error loading face detection features";
+            error_text.style.color = "red";
+            return false;
+        }
+    }
+    
+    // This function starts the video stream and runs the getExam function
+    const run = async () => {
+        try {
+            updateLoadingMessage("Starting camera...");
+            
+            // Start camera stream with lower resolution for faster initialization
+            camera_stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                    width: { ideal: 640 },
+                    height: { ideal: 480 },
+                    facingMode: 'user' 
+                }, 
+                audio: false 
+            });
+            
+            video.srcObject = camera_stream;
+            
+            await new Promise((resolve) => {
+                video.onloadedmetadata = resolve;
+            });
+            
+            console.log("Video stream started with resolution:", video.videoWidth, "x", video.videoHeight);
+            
+            // Initialize monitoring systems in parallel
+            await Promise.all([
+                initAudioMonitoring(),
+                initPhoneDetection()
+            ]);
+            
+            initTabDetection();
+            
+            // Show manual screenshot button
+            screenshotBtn.style.display = 'block';
+            screenshotBtn.addEventListener('click', () => {
+                captureScreenshot("Manual capture by proctor");
+            });
+            
+            // Hide loading message when all systems are ready
+            updateLoadingMessage("");
+            loadingMessage.style.display = "none";
+            
+            // Start the exam after all systems are ready
+            getExams();
+        } catch (error) {
+            console.error("Error initializing media devices:", error);
+            error_text.textContent = "Error accessing camera/microphone";
+            error_text.style.color = "red";
+            loadingMessage.textContent = "Failed to initialize security systems. Please refresh the page.";
+        }
+    }
+    
+    // Main initialization flow
+    async function initializeSecuritySystems() {
+        const modelsLoaded = await loadFaceDetectionModels();
+        if (modelsLoaded) {
+            await run();
+        }
+    }
+    
+    // When the video starts 
+    video.addEventListener('play', async () => {
+        console.log("Video play event triggered");
+        const canvas = faceapi.createCanvasFromMedia(video)
+        const displaySize = { width: video.width, height: video.height }
+        console.log("Video dimensions:", displaySize.width, "x", displaySize.height);
+        
+        updateLoadingMessage("Preparing face recognition...");
+        
+        const labeledFaceDescriptors = await userCurrentFace()
+        const faceMatcher = new faceapi.FaceMatcher(labeledFaceDescriptors, 0.6)
+        faceapi.matchDimensions(canvas, displaySize)
+        container.append(canvas)
+        
+        let lastDetectionTime = 0;
+        let lastFaceDetected = false;
+        
+        // Hide loading message when face recognition is ready
+        updateLoadingMessage("");
+        loadingMessage.style.display = "none";
+        
+        setInterval(async () => {
+            try {
+                const detections = await faceapi.detectAllFaces(video)
+                    .withFaceLandmarks()
+                    .withFaceDescriptors()
+                    
+                const now = Date.now();
+                
+                if (detections.length === 0) {
+                    if (now - lastDetectionTime > 500) {
+                        changeTheme(0);
+                        noFace++;
+                        console.log("noface", noFace);
+                        lastFaceDetected = false;
+                    }
+                } else {
+                    lastDetectionTime = now;
+                    
+                    if (detections.length > 1) {
+                        changeTheme(detections.length);
+                        multiFaces++;
+                        console.log("multiFace", multiFaces);
+                    } else {
+                        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+                        const resizedDetections = faceapi.resizeResults(detections, displaySize);
+                        
+                        // Process each detection with improved recognition
+                        for (let i = 0; i < resizedDetections.length; i++) {
+                            const detection = resizedDetections[i];
+                            const landmarks = detection.landmarks;
+                            
+                            // Track eye movement
+                            const eyePosition = trackEyeMovement(landmarks);
+                            updateEyePositionText(eyePosition);
+                            
+                            // Recognize face with rotation compensation
+                            const result = await recognizeFaceWithRotation(detection, faceMatcher);
+                            
+                            const box = detection.detection.box;
+                            const drawBox = new faceapi.draw.DrawBox(box, { label: result.toString() });
+                            
+                            if (result.toString().includes('unknown')) {
+                                changeTheme(1, false);
+                                detectAnotherFace++;
+                                console.log("anotherFace", detectAnotherFace);
+                            } else {
+                                changeTheme(1);
+                                detectFine++;
+                                console.log("detectFine", detectFine);
+                            }
+                            drawBox.draw(canvas);
+                        }
+                        
+                        if (!lastFaceDetected) {
+                            changeTheme(1);
+                            lastFaceDetected = true;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error("Error during face detection:", error);
+            }
+        }, 100);
+    });
+
+
+
+//Cette fonction analyse le visage de l’utilisateur actuel pour créer un modèle de comparaison.
+    function userCurrentFace() {
+        //Crée une liste labels contenant le nom de l'utilisateur
+        const labels = [name]
+        return Promise.all(
+            labels.map(async label => {
+                // Crée une liste vide où on stockera les empreintes faciales numériques
+                const descriptions = []
+                updateLoadingMessage("Analyzing your face...");
+                //Utilise face-api.js pour détecter le visage dans myFace
+                const myFaceDetection = await faceapi.detectSingleFace(myFace)
+                    .withFaceLandmarks()
+                    .withFaceDescriptor()
+                descriptions.push(myFaceDetection.descriptor)
+                //Crée un objet qui associe le nom (label) à l’empreinte faciale.
+                return new faceapi.LabeledFaceDescriptors(label, descriptions)
+            })
+        )
+    }
+    
+
+
+    
+    // Clean up resources when leaving the page
+    window.addEventListener('beforeunload', () => {
+        sendExamReport();
+        
+        if (audioCheckInterval) {
+            clearInterval(audioCheckInterval)
+        }
+        if (phoneCheckInterval) {
+            clearInterval(phoneCheckInterval)
+        }
+        if (scriptProcessor) {
+            scriptProcessor.disconnect()
+        }
+        if (microphone) {
+            microphone.disconnect()
+        }
+        if (audioContext) {
+            audioContext.close()
+        }
+        
+        if (video.srcObject) {
+            video.srcObject.getTracks().forEach(track => track.stop())
+        }
+    })
+    
+    // Handle exam submission to ensure report is sent
+    document.addEventListener('DOMContentLoaded', () => {
+        const submitBtn = document.getElementById('submit')
+        if (submitBtn) {
+            submitBtn.addEventListener('click', () => {
+                sendExamReport()
+            })
+        }
+    })
+
+    // Listen for question changes to clear all warnings
+    document.addEventListener('questionChanged', clearAllWarnings);
+</script>
+{% endblock %}

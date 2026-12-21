@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title%} ExamSecure |Landing page {%endblock%} <!--defining the title of the page-->
+{% block content%}<!--add the content to the page-->
+<style>
+    .heading-primary {
+      font-size: 3rem;
+      text-align: center;
+      font-weight: 800;
+      color: #222;
+      text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.1);
+      opacity: 0;
+      animation: fadeIn 1.5s ease-in-out forwards;
+    }
+  
+    .heading-primary--sub {
+      font-size: 1.5rem;
+      margin-top: 1rem;
+      color: #555;
+      display: block;
+    }
+  
+    .highlight {
+      color: #1abc9c;
+      font-weight: bold;
+    }
+  
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+  
+    /* Responsive */
+    @media (max-width: 768px) {
+      .heading-primary {
+        font-size: 2rem;
+      }
+  
+      .heading-primary--sub {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+  
+
+      
+</style> 
+<section class="intro">
+    <div class="flex__container">
+      <div class="flex__split">
+        <img src="{% static 'img/intro2.png'%}" alt="" class="intro__img" />
+      </div>
+      <div class="flex__split intro__content">
+        <h1 class="heading-primary">
+          Examen en ligne. <span class="highlight">Zéro stress.</span>
+          <span class="heading-primary--sub">
+            <span class="highlight">Surveillance intelligente</span> & équitable
+          </span>
+        </h1>
+        <a href="#" class="btn" id="descover-btn">découvrir plus</a>
+      </div>
+    </div>
+  </section>
+  
+
+<section class="info" id="info">
+    <div class="flex__container">
+        <div class="flex__split info__box">
+            <ul class="info__list">
+                <h2 class="heading-secondary margin-bottom-2">l'étudiant peut :</h2>
+                <li><i class="fas fa-chevron-right"></i> passer un examen QCM</li>
+                <li><i class="fas fa-chevron-right"></i> voir sa note dans l'instant</li>
+                <li><i class="fas fa-chevron-right"></i> votre sécuritè est important pour nous</li>
+            </ul>
+        </div>
+        <div class="flex__split info__box">
+            <ul class="info__list">
+                <h2 class="heading-secondary margin-bottom-2">Professeur peut :</h2>
+                <li><i class="fas fa-chevron-right"></i> creer un examen</li>
+                <li><i class="fas fa-chevron-right"></i> ne se soucie pas de tromper les étudiants</li>
+                
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="register" id="register">
+    <div class="flex__container">
+        <div class="flex__split register__student register__box margin-bottom-2">
+            <img src="{% static 'img/student.svg'%}" alt="">
+            <div class="helper">
+                <a href="{% url 'studentreg' %}" class="btn">s'inscrire comme étudiant </a>
+            </div>
+        </div>
+        <div class="flex__split regitser__teacher register__box">
+            <img src="{% static 'img/teacher.svg' %}" alt="">
+            <div class="helper">
+                <a href="{% url 'teacherreg' %}" class="btn">s'inscrire comme professeur</a>
+            </div>
+        </div>
+    </div>
+</section>
+{%endblock%}
+    
+{% block javascript %}<!--add javascrpt to the page-->
+<script>
+    const descover_btn = document.getElementById('descover-btn')
+    const section_info = document.getElementById('info')
+    const register = document.getElementById('signup')
+    const register_section = document.getElementById('register')
+    
+    register.addEventListener('click',(e)=>{
+        e.preventDefault();
+        register_section.scrollIntoView({behavior:'smooth'});
+    })
+
+    descover_btn.addEventListener('click',(e)=>{
+        e.preventDefault();
+        section_info.scrollIntoView({behavior:'smooth'});
+    })
+</script>
+{% endblock %}

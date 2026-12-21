@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}Rapport d'Examen{% endblock %}
+
+{% block content %}
+<div class="report-container">
+    <h1 class="report-title">📊 Rapport de Surveillance d'Examen</h1>
+
+    <section class="student-info card">
+        <h2>👤 Informations de l'Étudiant</h2>
+        <p><strong>Nom :</strong> {{ report.student }}</p>
+        <p><strong>Examen :</strong> {{ report.exam.title }}</p>
+        <p><strong>Date :</strong> {{ report.start_time|date:"d/m/Y H:i" }}</p>
+        <p><strong>Durée :</strong> {{ duration }} minutes</p>
+        {% if note %}
+        <p><strong>Note :</strong> {{ note.note|floatformat:2 }}/20</p>
+        {% endif %}
+    </section>
+
+    <section class="suspicion-score card">
+        <h2>🚨 Score de Suspicion : {{ report.suspicion_score|floatformat:1 }}%</h2>
+        <div class="score-bar">
+            <div class="score-fill" style="width: {{ report.suspicion_score }}%"></div>
+        </div>
+    </section>
+
+    <section class="anomalies card">
+        <h2>❗ Anomalies Détectées</h2>
+        <ul>
+            <li>Visages multiples détectés : {{ report.multiple_faces }} fois</li>
+            <li>Visage non reconnu : {{ report.face_not_recognized }} fois</li>
+            <li>Aucun visage détecté : {{ report.no_face_detected }} fois</li>
+            <li>Regard détourné : {{ report.looking_away }} fois</li>
+            <li>Audio détecté : {{ report.audio_detected }} fois</li>
+            <li>Appareil électronique détecté : {{ report.electronic_device }} fois</li>
+            {% if report.orientation_changes > 0 %}
+                <li>Changements d'orientation : {{ report.orientation_changes }} fois</li>
+            {% endif %}
+            {% if report.browser_changed %}
+                <li>Changement de navigateur détecté</li>
+            {% endif %}
+        </ul>
+    </section>
+
+    {% if report.video_recordings %}
+    <section class="video-section card">
+        <h2>🎥 Enregistrements Vidéo</h2>
+        {% for video in report.video_recordings %}
+        <div class="video-item">
+            <h3>Segment {{ forloop.counter }} - {{ video.timestamp }}</h3>
+            <video controls>
+                <source src="/media/{{ video.path }}" type="video/webm">
+                Votre navigateur ne supporte pas la lecture de vidéos.
+            </video>
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    {% if report.screenshots %}
+    <section class="screenshots card">
+        <h2>📸 Captures d'Écran</h2>
+        <div class="screenshot-grid">
+            {% for screenshot in report.screenshots %}
+            <div class="screenshot-item">
+                <img src="/media/{{ screenshot.path }}" alt="Suspicious activity">
+                <p>{{ screenshot.time }} - {{ screenshot.description }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+
+<style>
+    body {
+        background: #f4f7fc;
+        font-family: 'Segoe UI', sans-serif;
+        color: #333;
+    }
+
+    .report-container {
+        max-width: 1000px;
+        margin: 3rem auto;
+        padding: 2rem;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    .report-title {
+        font-size: 2rem;
+        text-align: center;
+        margin-bottom: 2rem;
+        color: #2c3e50;
+    }
+
+    .card {
+        background: #fafafa;
+        border-left: 6px solid #007bff;
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .suspicion-score h2 {
+        margin-bottom: 1rem;
+        color: #e74c3c;
+    }
+
+    .score-bar {
+        height: 20px;
+        background: #eee;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .score-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #e74c3c, #f39c12);
+        transition: width 0.6s ease;
+    }
+
+    ul {
+        list-style: none;
+        padding-left: 1rem;
+    }
+
+  
+
+    .video-section video,
+    .screenshot-item img {
+        width: 100%;
+        border-radius: 10px;
+        border: 2px solid #ddd;
+    }
+
+    .video-item {
+        margin-bottom: 1.5rem;
+    }
+
+    .screenshot-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .screenshot-item p {
+        margin-top: 0.5rem;
+        font-size: 0.95rem;
+        color: #555;
+    }
+</style>
+{% endblock %}

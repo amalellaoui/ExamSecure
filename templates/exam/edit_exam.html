@@ -1,0 +1,630 @@
+{% extends 'base.html' %}
+{% block title %}Modifier l'examen - {{ exam.title }}{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-color: #667eea;
+        --primary-dark: #5a67d8;
+        --secondary-color: #764ba2;
+        --success-color: #48bb78;
+        --warning-color: #ed8936;
+        --danger-color: #f56565;
+        --light-bg: #f7fafc;
+        --card-bg: #ffffff;
+        --text-primary: #2d3748;
+        --text-secondary: #4a5568;
+        --border-color: #e2e8f0;
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+        --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+        --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+        --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1);
+        --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-card: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    * {
+        box-sizing: border-box;
+        max-width: 100%;
+    }
+
+    body {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        color: var(--text-primary);
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+    }
+
+    .exam-edit-container {
+        max-width: 95%;
+        width: 100%;
+        margin: 1rem auto;
+        padding: 0 1rem;
+        position: relative;
+        box-sizing: border-box;
+    }
+
+    .exam-header {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 2rem 1.5rem;
+        border-radius: 15px 15px 0 0;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .exam-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .exam-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin: 0;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        position: relative;
+        z-index: 1;
+        word-wrap: break-word;
+    }
+
+    .exam-subtitle {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin-top: 0.5rem;
+        font-weight: 400;
+        position: relative;
+        z-index: 1;
+    }
+
+    .form-container {
+        background: var(--card-bg);
+        padding: 1.5rem;
+        border-radius: 0 0 15px 15px;
+        box-shadow: var(--shadow-xl);
+        position: relative;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .form-section {
+        margin-bottom: 2.5rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 3px solid var(--primary-color);
+        position: relative;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -3px;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background: var(--secondary-color);
+        border-radius: 2px;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        display: block;
+        font-size: 0.95rem;
+    }
+
+    .form-control, .form-select {
+        width: 100%;
+        padding: 0.875rem 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: var(--card-bg);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .form-control-lg {
+        padding: 1.125rem 1.25rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+    }
+
+    .question-card {
+        background: var(--gradient-card);
+        border: none;
+        border-radius: 16px;
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .question-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--gradient-primary);
+    }
+
+    .question-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .question-card-body {
+        padding: 1.5rem;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .question-number {
+        background: var(--gradient-primary);
+        color: white;
+        font-weight: 700;
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        display: inline-block;
+        margin-bottom: 1rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .options-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin: 1.5rem 0;
+        width: 100%;
+    }
+
+    .option-group {
+        position: relative;
+    }
+
+    .option-label {
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .option-badge {
+        background: var(--primary-color);
+        color: white;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .correct-answer-group {
+        background: linear-gradient(135deg, #e6fffa 0%, #f0fff4 100%);
+        border: 2px solid var(--success-color);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-top: 1.5rem;
+        position: relative;
+    }
+
+    .correct-answer-group::before {
+        content: '✓';
+        position: absolute;
+        top: -10px;
+        left: 20px;
+        background: var(--success-color);
+        color: white;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .alert-info {
+        background: linear-gradient(135deg, #ebf8ff 0%, #e6fffa 100%);
+        border: 2px solid #4299e1;
+        color: #2b6cb0;
+        padding: 1.25rem;
+        border-radius: 12px;
+        margin: 1.5rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .alert-info::before {
+        content: 'ℹ';
+        position: absolute;
+        top: 15px;
+        left: 15px;
+        font-weight: 700;
+        font-size: 1.25rem;
+    }
+
+    .alert-info-content {
+        margin-left: 2rem;
+        font-weight: 500;
+    }
+
+    .btn {
+        padding: 0.875rem 2rem;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+    }
+
+    .btn:hover::before {
+        left: 100%;
+    }
+
+    .btn-primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-secondary {
+        background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+        color: white;
+        box-shadow: var(--shadow-md);
+    }
+
+    .btn-secondary:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .action-buttons {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 2px solid var(--border-color);
+        gap: 1rem;
+    }
+
+    .new-questions-section {
+        background: linear-gradient(135deg, #fef5e7 0%, #fed7aa 100%);
+        border: 2px solid var(--warning-color);
+        padding: 2rem;
+        border-radius: 16px;
+        margin: 2rem 0;
+    }
+
+    .loading-spinner {
+        display: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #ffffff;
+        border-top: 2px solid transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .question-card {
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .question-card:nth-child(odd) {
+        animation-delay: 0.1s;
+    }
+
+    .question-card:nth-child(even) {
+        animation-delay: 0.2s;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .exam-edit-container {
+            margin: 0.5rem;
+            max-width: 98%;
+            padding: 0 0.5rem;
+        }
+
+        .exam-header {
+            padding: 1.5rem 1rem;
+        }
+
+        .exam-title {
+            font-size: 1.5rem;
+        }
+
+        .form-container {
+            padding: 1rem;
+        }
+
+        .options-grid {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .question-card-body {
+            padding: 1rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .exam-edit-container {
+            margin: 0.25rem;
+            max-width: 99%;
+            padding: 0 0.25rem;
+        }
+
+        .exam-header {
+            padding: 1rem 0.75rem;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .exam-title {
+            font-size: 1.25rem;
+        }
+
+        .form-container {
+            padding: 0.75rem;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .question-card-body {
+            padding: 0.75rem;
+        }
+
+        .question-card {
+            border-radius: 10px;
+        }
+
+        .form-control, .form-select {
+            padding: 0.625rem 0.75rem;
+        }
+    }
+
+    /* Dark mode support */
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: #1a202c;
+            --text-primary: #e2e8f0;
+            --text-secondary: #a0aec0;
+            --border-color: #2d3748;
+            --light-bg: #171923;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+        }
+
+        .form-control, .form-select {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .question-card {
+            background: linear-gradient(145deg, #1a202c 0%, #2d3748 100%);
+        }
+    }
+</style>
+
+<div class="exam-edit-container">
+    <div class="exam-header">
+        <h1 class="exam-title">✏️ Modifier l'examen</h1>
+        <p class="exam-subtitle">{{ exam.title }}</p>
+    </div>
+    
+    <div class="form-container">
+        <form method="post" id="examForm">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="exam_title" class="form-label">📝 Titre de l'examen</label>
+                    <input type="text" class="form-control form-control-lg" id="exam_title" name="exam_title" value="{{ exam.title }}" required>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2 class="section-title">📋 Questions existantes</h2>
+                
+                {% for question in questions %}
+                <div class="question-card">
+                    <div class="question-card-body">
+                        <div class="question-number">Question {{ forloop.counter }}</div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">❓ Énoncé de la question</label>
+                            <input type="text" class="form-control" name="question_{{ question.id }}" value="{{ question.question }}" required>
+                        </div>
+                        
+                        <div class="options-grid">
+                            <div class="option-group">
+                                <label class="option-label">
+                                    <span class="option-badge">A</span>
+                                    Option A
+                                </label>
+                                <input type="text" class="form-control" name="A_{{ question.id }}" value="{{ question.ch1 }}" required>
+                            </div>
+                            <div class="option-group">
+                                <label class="option-label">
+                                    <span class="option-badge">B</span>
+                                    Option B
+                                </label>
+                                <input type="text" class="form-control" name="B_{{ question.id }}" value="{{ question.ch2 }}" required>
+                            </div>
+                            <div class="option-group">
+                                <label class="option-label">
+                                    <span class="option-badge">C</span>
+                                    Option C
+                                </label>
+                                <input type="text" class="form-control" name="C_{{ question.id }}" value="{{ question.ch3 }}" required>
+                            </div>
+                            <div class="option-group">
+                                <label class="option-label">
+                                    <span class="option-badge">D</span>
+                                    Option D
+                                </label>
+                                <input type="text" class="form-control" name="D_{{ question.id }}" value="{{ question.ch4 }}" required>
+                            </div>
+                        </div>
+                        
+                        <div class="correct-answer-group">
+                            <label class="form-label">🎯 Réponse correcte</label>
+                            <select class="form-select" name="correct_{{ question.id }}" required>
+                                <option value="A" {% if question.correct == 'A' %}selected{% endif %}>A</option>
+                                <option value="B" {% if question.correct == 'B' %}selected{% endif %}>B</option>
+                                <option value="C" {% if question.correct == 'C' %}selected{% endif %}>C</option>
+                                <option value="D" {% if question.correct == 'D' %}selected{% endif %}>D</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if remaining_questions > 0 %}
+            <div class="alert alert-info">
+                <div class="alert-info-content">
+                    <strong>Information :</strong> Il reste {{ remaining_questions }} question(s) à ajouter pour compléter cet examen.
+                </div>
+            </div>
+            {% endif %}
+            
+           
+            
+            <div class="action-buttons">
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <span class="btn-text">💾 Enregistrer les modifications</span>
+                    <div class="loading-spinner"></div>
+                </button>
+                <a href="{% url 'listDesExams' %}" class="btn btn-secondary">
+                    ❌ Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Add loading state to submit button
+    document.getElementById('examForm').addEventListener('submit', function() {
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = submitBtn.querySelector('.btn-text');
+        const spinner = submitBtn.querySelector('.loading-spinner');
+        
+        btnText.style.display = 'none';
+        spinner.style.display = 'block';
+        submitBtn.disabled = true;
+    });
+
+    // Add smooth scrolling to validation errors
+    document.querySelectorAll('.form-control, .form-select').forEach(input => {
+        input.addEventListener('invalid', function(e) {
+            e.preventDefault();
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input.focus();
+        });
+    });
+
+    // Auto-resize textareas
+    document.querySelectorAll('input[type="text"]').forEach(input => {
+        input.addEventListener('input', function() {
+            if (this.scrollHeight > this.clientHeight) {
+                this.style.height = 'auto';
+                this.style.height = this.scrollHeight + 'px';
+            }
+        });
+    });
+</script>
+{% endblock %}

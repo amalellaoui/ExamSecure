@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+
+{% block title%}
+ExamSecure | Inscription Étudiant
+{%endblock%}
+
+{% block css%}
+<style>
+@import url('https://fonts.googleapis.com/css?family=Roboto:300,400,500');
+
+:root {
+  --white: #FFFFFF;
+  --black: #000000;
+  --accent: #3498db;  /* Couleur bleue */
+  --light-gray: #f2f2f2;
+  --gray: #b3b3b3;
+  --dark-gray: #666;
+  --error-bg: #ffebee;
+  --error-color: #c62828;
+  --success-bg: #e8f5e9;
+  --success-color: #2e7d32;
+}
+
+body {
+  font-family: 'Roboto', sans-serif;
+  background-color: #f5f5f5;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Conteneur principal */
+.main-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* Conteneur du formulaire */
+.form-container {
+  width: 100%;
+  max-width: 450px;
+  margin: 0 auto;
+}
+
+/* Style du formulaire */
+.form {
+  background: var(--white);
+  padding: 40px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+/* Icône/thumbnail */
+.thumbnail {
+  background: var(--accent);
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 25px;
+  padding: 25px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.thumbnail img {
+  width: 100%;
+  height: auto;
+}
+
+/* Titre */
+.form h1 {
+  margin: 0 0 20px;
+  color: #333;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+/* Champs de formulaire */
+.form input {
+  width: 100%;
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 14px;
+  transition: border-color 0.3s;
+  box-sizing: border-box;
+}
+
+.form input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Bouton */
+.form button {
+  width: 100%;
+  padding: 12px;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.3s;
+  margin-top: 10px;
+}
+
+.form button:hover {
+  background: #2980b9;
+}
+
+/* Messages */
+.msg {
+  padding: 12px 15px;
+  margin-bottom: 20px;
+  border-radius: 5px;
+  font-size: 14px;
+  text-align: left;
+}
+
+.msg__error {
+  background: var(--error-bg);
+  color: var(--error-color);
+  border-left: 4px solid var(--error-color);
+}
+
+.msg__succes {
+  background: var(--success-bg);
+  color: var(--success-color);
+  border-left: 4px solid var(--success-color);
+}
+
+/* Lien */
+.login-link {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.login-link a {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.login-link a:hover {
+  text-decoration: underline;
+}
+
+.login-link i {
+  margin-right: 5px;
+}
+
+/* Style spécifique pour le champ fichier */
+.file-input-container {
+  width: 100%;
+  padding: 15px;
+  margin-bottom: 15px;
+  border: 2px dashed #ddd;
+  border-radius: 5px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.file-input-container:hover {
+  border-color: var(--accent);
+}
+
+.file-input-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--dark-gray);
+}
+
+.file-input-icon {
+  font-size: 24px;
+  margin-bottom: 5px;
+}
+
+.file-input-text {
+  font-size: 14px;
+}
+
+.file-input-hint {
+  font-size: 12px;
+  color: var(--gray);
+}
+
+.file-input {
+  display: none;
+}
+
+.image-preview {
+  width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+  border-radius: 5px;
+  margin-top: 10px;
+  display: none;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .form {
+    padding: 30px 20px;
+  }
+  
+  .thumbnail {
+    width: 100px;
+    height: 100px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+}
+</style>
+{% endblock css%}
+
+{% block content%}
+<main class="main-container">
+  <div class="form-container">
+    <div class="form">
+      <div class="thumbnail">
+        <img src='https://s3-us-west-2.amazonaws.com/s.cdpn.io/169963/hat.svg' alt="ExamSecure Logo">
+      </div>
+      
+      <form class="login-form" method="POST" enctype="multipart/form-data">
+        <h1>Inscription Étudiant</h1>
+        
+        {% if messages %}
+          {% for message in messages %}
+            {% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}
+              <div class="msg msg__error">{{message}}</div>
+            {% else %}
+              <div class="msg msg__succes">{{message}}</div>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+        
+        {% csrf_token %}
+        
+        <input type="text" placeholder="👤 Prénom" name="first_name" required>
+        <input type="text" placeholder="👥 Nom" name="second_name" required>
+        <input type="email" placeholder="📧 Email" name="email" required>
+        <input type="text" placeholder="🎓 CNE" name="cne" required>
+        
+        <div class="file-input-container" onclick="document.getElementById('image').click()">
+          <label class="file-input-label">
+            <span class="file-input-icon">📷</span>
+            <span class="file-input-text">Photo de profil</span>
+            <span class="file-input-hint">Cliquez pour télécharger une image</span>
+          </label>
+          <input class="file-input" type="file" id="image" name="image" accept="image/*" required onchange="previewImage(this)">
+        </div>
+        <img id="image-preview" class="image-preview" alt="Aperçu de l'image sélectionnée">
+        
+        <input type="password" placeholder="🔒 Mot de passe" name="password1" required>
+        <input type="password" placeholder="✅ Confirmer le mot de passe" name="password2" required>
+        
+        <button type="submit">📝 S'inscrire</button>
+        
+        <div class="login-link">
+          <a href="#"><i class="fas fa-user"></i> Vous avez déjà un compte? Connectez-vous</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script>
+function previewImage(input) {
+  const preview = document.getElementById('image-preview');
+  const file = input.files[0];
+  
+  if (file) {
+    const reader = new FileReader();
+    
+    reader.onload = function(e) {
+      preview.src = e.target.result;
+      preview.style.display = 'block';
+    }
+    
+    reader.readAsDataURL(file);
+  }
+}
+</script>
+{% endblock content%}

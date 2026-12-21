@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title%}{%endblock%}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" integrity="sha512-iBBXm8fW90+nuLcSKlbmrPcLa0OT92xO1BIsZ+ywDWZCvqsWgccV3gFoRBv0z+8dLJgyAHIhR35VZc2oM/gI1w==" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cabin&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <!----------------------------Put ur css here------------------------------------------------------>
+    {% block css%}{%endblock css%}
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="navbar__logo">
+            <a href="#" id="logo"><i class="fas fa-viruses"> </i> ExamSecure</a>
+        </div>
+        <!--this for responsive design-->
+        <input type="checkbox" class="navbar__check" id="navbar__check">
+        <!--this button only show in small screens-->
+        <label for="navbar__check" class="navbar__button">
+            <span class="navbar__icon"></span>
+        </label>
+        <!--this is the navigations links-->
+        <ul class="navbar__links">
+            
+            {% if user.is_authenticated %}
+            <!--
+            <li><a href="#" class="link">{{user}}</a></li>
+            <li><a href="#" class="link"><img src="{{img}}" alt="12"  width="30" height="30" style="border-radius: 50%;display: inline-block;margin-top: 10px;"></a></li>-->
+            {% if user.is_teacher %}
+            <li><a href="/listDesExams/" class="link active">examens</a></li>
+            <li><a href="/createexam" class="link">creer examen</a></li>
+            <li><a href="{% url 'list_reports' %}" class="link">rapports</a></li>
+            {% else %}
+            <li><a href="/enterCodeExam/" class="link active">passer examen</a></li>
+            <li><a href="/listDesNotes/" class="link">voir notes</a></li>
+            {% endif %}
+            
+            <li><a href="{% url 'logoutuser' %}" class="link logout">se déconnecter</a></li>
+            {% else %}
+            <li><a href="{% url 'home' %}"  class="link active">Accueil</a></li>
+            <li><a href="#" class="link">à propos nous</a></li>
+            <li><a href="{% url 'loginuser' %}" class="link register" id="signin">connecter</a></li>
+            <li><a href="#" class="link register" id="signup">s'inscrire</a></li>
+            {% endif %}
+        </ul>
+    </div>
+    <main>
+    <!------------Put ur content here-------------->
+        {% block content%}{% endblock content%}
+    </main>
+    <!--<script src="js/sandbox.js"></script>-->
+    <!----------------------------Put ur javascript here-------------------------------------------------->
+    {% block javascript%}{% endblock javascript%}
+</body>
+</html>

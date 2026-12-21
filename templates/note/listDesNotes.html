@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block title%} ExamSecure | liste des notes {% endblock %}
+
+{% block css %}
+<style>
+    .note__list {
+        max-width: 800px;
+        margin: 3rem auto;
+        padding: 2rem;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .heading-primary {
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: 2.5rem;
+        position: relative;
+        padding-bottom: 1rem;
+    }
+
+    .heading-primary::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(90deg, #3a7bd5 0%, #00d2ff 100%);
+        border-radius: 2px;
+    }
+
+    .heading-secondary {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #7f8c8d;
+        text-align: center;
+        margin-top: 2rem;
+        padding: 2rem;
+        background: #f8f9fa;
+        border-radius: 12px;
+    }
+
+    .note__list__group {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .note__list__item {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+        border: 1px solid #e0e0e0;
+    }
+
+    .note__list__item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border-color: #3a7bd5;
+    }
+
+    .note__list__item a {
+        text-decoration: none;
+        font-size: 1.3rem;
+        font-weight: 500;
+        color: #34495e;
+        display: block;
+        transition: color 0.3s ease;
+    }
+
+    .note__list__item:hover a {
+        color: #3a7bd5;
+    }
+
+    .valider {
+        color: #27ae60;
+        font-weight: 700;
+        font-size: 1.4rem;
+        margin-left: 0.5rem;
+    }
+
+    .ratt {
+        color: #e74c3c;
+        font-weight: 700;
+        font-size: 1.4rem;
+        margin-left: 0.5rem;
+    }
+
+    .u-center-text {
+        text-align: center;
+    }
+
+    .margin-bottom-2 {
+        margin-bottom: 2rem;
+    }
+
+    /* Animation pour les éléments de la liste */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .note__list__item {
+        animation: fadeIn 0.5s ease forwards;
+        animation-delay: calc(0.1s * var(--i));
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .note__list {
+            padding: 1.5rem;
+            margin: 2rem 1rem;
+        }
+        
+        .note__list__group {
+            grid-template-columns: 1fr;
+        }
+        
+        .heading-primary {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="note__list">
+    <h3 class="heading-primary margin-bottom-2">Mes Notes</h3>
+    {% if notes.count %}
+        <ul class="note__list__group">
+            {% for note in notes %}
+                {% if note.note >= 10 %}
+                    <li class="note__list__item u-center-text" style="--i: {{ forloop.counter }}">
+                        <a href="#">{{ note.exam.title }} : <span class="valider">{{ note.note }}/20</span></a>
+                    </li>
+                {% else %}
+                    <li class="note__list__item u-center-text" style="--i: {{ forloop.counter }}">
+                        <a href="#">{{ note.exam.title }} : <span class="ratt">{{ note.note }}/20</span></a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    {% else %}
+        <h2 class="heading-secondary">Vous n'avez passé aucun examen !</h2>
+    {% endif %}
+</section>
+{% endblock %}

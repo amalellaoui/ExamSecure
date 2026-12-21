@@ -1,0 +1,749 @@
+{% extends 'base.html' %}
+{% block title %} ExamSecure | Liste des examens {% endblock %}
+
+{% block css %}
+<!-- Ajout du CDN Font Awesome dans le CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        background:  #f4f6fa;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px 0;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+        color: white;
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .page-header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin: 0;
+        font-weight: 300;
+    }
+
+    .exams-list-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2.5rem;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .search-bar {
+        position: relative;
+        margin-bottom: 2rem;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 15px 20px 15px 50px;
+        border: 2px solid #e1e8ed;
+        border-radius: 12px;
+        font-size: 1rem;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        outline: none;
+    }
+
+    .search-input:focus {
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #8e9aaf;
+        font-size: 18px;
+    }
+
+    .exams-stats {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding: 20px;
+        background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
+        border-radius: 16px;
+        border-left: 4px solid #667eea;
+    }
+
+    .stats-item {
+        text-align: center;
+    }
+
+    .stats-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #667eea;
+        display: block;
+    }
+
+    .stats-label {
+        font-size: 0.9rem;
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .exams-list-group {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .exams-list-item {
+        background: white;
+        padding: 1.8rem 2rem;
+        margin-bottom: 1.2rem;
+        border-radius: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid #e9ecef;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .exams-list-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        transform: scaleY(0);
+        transition: transform 0.3s ease;
+    }
+
+    .exams-list-item:hover {
+        background: #f8f9ff;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.15);
+        border-color: #667eea;
+    }
+
+    .exams-list-item:hover::before {
+        transform: scaleY(1);
+    }
+
+    .exam-info {
+        display: flex;
+        align-items: center;
+        flex-grow: 1;
+    }
+
+    .exam-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1.5rem;
+        color: white;
+        font-size: 1.3rem;
+    }
+
+    .exam-details h3 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2d3748;
+    }
+
+    .exam-meta {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.85rem;
+        color: #718096;
+    }
+
+    .exam-meta span {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .exams-list-item a.item-title {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        width: 100%;
+    }
+
+    .action-icons-container {
+        display: flex;
+        gap: 12px;
+        margin-left: 20px;
+    }
+
+    .action-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+    }
+
+    .action-icon:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .action-icon.edit-btn {
+        color: #3498db;
+    }
+
+    .action-icon.edit-btn:hover {
+        background: #3498db;
+        color: white;
+        border-color: #3498db;
+    }
+
+    .action-icon.delete-btn {
+        color: #e74c3c;
+    }
+
+    .action-icon.delete-btn:hover {
+        background: #e74c3c;
+        color: white;
+        border-color: #e74c3c;
+    }
+
+    .no-exams {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .no-exams-icon {
+        font-size: 4rem;
+        color: #cbd5e0;
+        margin-bottom: 1.5rem;
+    }
+
+    .no-exams h2 {
+        color: #4a5568;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .no-exams p {
+        color: #718096;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+
+    .btn-create-exam {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        text-decoration: none;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-create-exam:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    /* Overlay de confirmation amélioré */
+    .overlay-delete-confirm {
+        position: fixed;
+        top: 0;
+        left: 0;
+        background: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(5px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100vw;
+        height: 100vh;
+        z-index: 10000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .overlay-delete-confirm.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .confirm-dialog {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 20px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        text-align: center;
+        max-width: 400px;
+        width: 90%;
+        transform: scale(0.7);
+        transition: transform 0.3s ease;
+    }
+
+    .overlay-delete-confirm.show .confirm-dialog {
+        transform: scale(1);
+    }
+
+    .confirm-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1.5rem;
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 2rem;
+    }
+
+    .confirm-dialog h2 {
+        color: #2d3748;
+        font-size: 1.4rem;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+
+    .confirm-dialog p {
+        color: #718096;
+        margin-bottom: 2rem;
+        line-height: 1.5;
+    }
+
+    .confirm-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+    }
+
+    .btn-delete {
+        padding: 12px 24px;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 500;
+        color: white;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        min-width: 100px;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+    }
+
+    .btn-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3);
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+        transform: translateY(-2px);
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    /* Animation d'entrée */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .exams-list-item {
+        animation: fadeInUp 0.6s ease forwards;
+    }
+
+    .exams-list-item:nth-child(1) { animation-delay: 0.1s; }
+    .exams-list-item:nth-child(2) { animation-delay: 0.2s; }
+    .exams-list-item:nth-child(3) { animation-delay: 0.3s; }
+    .exams-list-item:nth-child(4) { animation-delay: 0.4s; }
+    .exams-list-item:nth-child(5) { animation-delay: 0.5s; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .exams-list-container {
+            margin: 1rem;
+            padding: 1.5rem;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+        }
+
+        .exams-stats {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .exams-list-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .action-icons-container {
+            margin-left: 0;
+            align-self: flex-end;
+        }
+
+        .exam-info {
+            width: 100%;
+        }
+
+        .confirm-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock css %}
+
+{% block content %}
+<!-- En-tête de la page -->
+<div class="page-header">
+    <h1><i class="fas fa-graduation-cap"></i> Liste des Examens</h1>
+    <p>Gérez vos examens en toute simplicité</p>
+</div>
+
+<!-- Overlay de confirmation amélioré -->
+<div class="overlay-delete-confirm" id="overlay">
+    <div class="confirm-dialog">
+        <div class="confirm-icon">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <h2>Confirmer la suppression</h2>
+        <p>Êtes-vous sûr de vouloir supprimer cet examen ? Cette action est irréversible.</p>
+        <div class="confirm-buttons">
+            <button class="btn-delete btn-danger" id="oui">
+                <i class="fas fa-trash-alt"></i> Supprimer
+            </button>
+            <button class="btn-delete btn-secondary" id="non">
+                <i class="fas fa-times"></i> Annuler
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Container principal -->
+<section class="exams-list-container">
+    {% if exams %}
+        <!-- Barre de recherche -->
+        <div class="search-bar">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" class="search-input" placeholder="Rechercher un examen..." id="searchInput">
+        </div>
+
+        <!-- Statistiques -->
+        <div class="exams-stats">
+            <div class="stats-item">
+                <span class="stats-number">{{ exams|length }}</span>
+                <span class="stats-label">Examens total</span>
+            </div>
+            <div class="stats-item">
+                <span class="stats-number">0</span>
+                <span class="stats-label">En cours</span>
+            </div>
+            <div class="stats-item">
+                <span class="stats-number">0</span>
+                <span class="stats-label">Terminés</span>
+            </div>
+        </div>
+
+        <!-- Liste des examens -->
+        <ul class="exams-list-group" id="examsList">
+            {% for exam in exams %}
+            <li class="exams-list-item" data-title="{{ exam.title|lower }}">
+                <a href="{% url 'exam' exam.id %}" class="item-title">
+                    <div class="exam-info">
+                        <div class="exam-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <div class="exam-details">
+                            <h3>{{ exam.title }}</h3>
+                            <div class="exam-meta">
+                               
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                <div class="action-icons-container">
+                    <a href="{% url 'edit_exam' exam.id %}" class="action-icon edit-btn" title="Modifier l'examen">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    <div class="action-icon delete-btn" data-exam-id="{{ exam.id }}" title="Supprimer l'examen">
+                        <i class="fas fa-trash-alt"></i>
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="no-exams">
+            <div class="no-exams-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <h2>Aucun examen créé</h2>
+            <p>Vous n'avez pas encore créé d'examens. Commencez par créer votre premier examen pour évaluer vos étudiants.</p>
+            <a href="#" class="btn-create-exam">
+                <i class="fas fa-plus"></i>
+                Créer un examen
+            </a>
+        </div>
+    {% endif %}
+</section>
+
+{% csrf_token %}
+{% endblock %}
+
+{% block javascript %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" integrity="sha512-894YE6QWD5I59HgZOGReFYm4dnWc1Qt5NtvYSaNcOP+u1T9qYdvdihz0PPSiiqn/+/3e7Jo4EaG7TubfWGUrMQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<script>
+    // Configuration globale
+    const CONFIG = {
+        csrfToken: document.getElementsByName('csrfmiddlewaretoken')[0].value,
+        deleteUrl: '/cancel-exam/'
+    };
+
+    // Éléments DOM
+    const elements = {
+        deleteBtns: document.querySelectorAll('.delete-btn'),
+        btnOui: document.getElementById('oui'),
+        btnNon: document.getElementById('non'),
+        overlay: document.getElementById('overlay'),
+        searchInput: document.getElementById('searchInput'),
+        examsList: document.getElementById('examsList')
+    };
+
+    let selectedExamId = null;
+
+    // Gestion de la suppression d'examens
+    class ExamManager {
+        static showDeleteConfirmation(examId) {
+            selectedExamId = examId;
+            elements.overlay.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        static hideDeleteConfirmation() {
+            elements.overlay.classList.remove('show');
+            document.body.style.overflow = 'auto';
+            selectedExamId = null;
+        }
+
+        static async deleteExam(examId) {
+            try {
+                const response = await $.ajax({
+                    type: 'POST',
+                    url: `${CONFIG.deleteUrl}${examId}`,
+                    data: {
+                        'csrfmiddlewaretoken': CONFIG.csrfToken,
+                    }
+                });
+
+                // Animation de suppression
+                const examItem = document.querySelector(`[data-exam-id="${examId}"]`).closest('.exams-list-item');
+                examItem.style.transform = 'translateX(-100%)';
+                examItem.style.opacity = '0';
+                
+                setTimeout(() => {
+                    document.location.reload();
+                }, 300);
+
+            } catch (error) {
+                console.error('Erreur lors de la suppression:', error);
+                alert('Erreur lors de la suppression de l\'examen');
+            }
+        }
+    }
+
+    // Gestion de la recherche
+    class SearchManager {
+        static filterExams(searchTerm) {
+            const examItems = document.querySelectorAll('.exams-list-item');
+            const term = searchTerm.toLowerCase().trim();
+
+            examItems.forEach(item => {
+                const title = item.getAttribute('data-title');
+                const isMatch = title.includes(term);
+                
+                item.style.display = isMatch ? 'flex' : 'none';
+                
+                if (isMatch && term) {
+                    item.style.animation = 'none';
+                    setTimeout(() => {
+                        item.style.animation = 'fadeInUp 0.3s ease forwards';
+                    }, 10);
+                }
+            });
+
+            // Afficher un message si aucun résultat
+            const visibleItems = document.querySelectorAll('.exams-list-item[style*="flex"]').length;
+            SearchManager.toggleNoResults(visibleItems === 0 && term);
+        }
+
+        static toggleNoResults(show) {
+            let noResultsMsg = document.getElementById('noResultsMessage');
+            
+            if (show && !noResultsMsg) {
+                noResultsMsg = document.createElement('div');
+                noResultsMsg.id = 'noResultsMessage';
+                noResultsMsg.className = 'no-exams';
+                noResultsMsg.innerHTML = `
+                    <div class="no-exams-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h2>Aucun résultat trouvé</h2>
+                    <p>Aucun examen ne correspond à votre recherche.</p>
+                `;
+                elements.examsList.parentNode.appendChild(noResultsMsg);
+            } else if (!show && noResultsMsg) {
+                noResultsMsg.remove();
+            }
+        }
+    }
+
+    // Event Listeners
+    function initializeEventListeners() {
+        // Suppression d'examens
+        elements.deleteBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const examId = btn.getAttribute('data-exam-id');
+                ExamManager.showDeleteConfirmation(examId);
+            });
+        });
+
+        // Confirmation de suppression
+        elements.btnOui.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (selectedExamId) {
+                ExamManager.deleteExam(selectedExamId);
+                ExamManager.hideDeleteConfirmation();
+            }
+        });
+
+        // Annulation de suppression
+        elements.btnNon.addEventListener('click', (e) => {
+            e.preventDefault();
+            ExamManager.hideDeleteConfirmation();
+        });
+
+        // Fermeture avec Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && elements.overlay.classList.contains('show')) {
+                ExamManager.hideDeleteConfirmation();
+            }
+        });
+
+        // Fermeture en cliquant à l'extérieur
+        elements.overlay.addEventListener('click', (e) => {
+            if (e.target === elements.overlay) {
+                ExamManager.hideDeleteConfirmation();
+            }
+        });
+
+        // Recherche en temps réel
+        if (elements.searchInput) {
+            elements.searchInput.addEventListener('input', (e) => {
+                SearchManager.filterExams(e.target.value);
+            });
+
+            // Raccourci clavier pour la recherche
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                    e.preventDefault();
+                    elements.searchInput.focus();
+                }
+            });
+        }
+    }
+
+    // Animations au chargement
+    function initializeAnimations() {
+        // Animation d'apparition des éléments
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        });
+
+        // Observer les éléments avec animation
+        document.querySelectorAll('.exams-list-item').forEach(item => {
+            observer.observe(item);
+        });
+    }
+
+    // Initialisation
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeEventListeners();
+        initializeAnimations();
+
+        // Message de bienvenue (optionnel)
+        console.log('ExamSecure - Interface de gestion d\'examens chargée avec succès');
+    });
+
+    // Gestion des erreurs globales
+    window.addEventListener('error', function(e) {
+        console.error('Erreur JavaScript:', e.error);
+    });
+</script>
+{% endblock %}
